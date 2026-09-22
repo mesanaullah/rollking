@@ -182,7 +182,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
+    border-radius: 6px;
+    padding: 8px 16px;
     background: var(--color-brand-primary);
     color: #000;
 
@@ -316,30 +317,24 @@
 
   .rk-card-light {
     border: 1px solid var(--color-brand-border-light);
-
     border-radius: 1rem;
-
     background: var(--color-brand-surface);
-
     color: var(--color-brand-text-dark);
-
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   }
 
 
   .rk-input {
     width: 100%;
-    border: 1px solid var(--color-brand-border);
-    border-radius: 0.75rem;
-    background: var(--color-brand-dark-soft);
-    color: var(--color-brand-text);
-    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-brand-border-light);
+    border-radius: 6px;
+    color: var(--color-brand-text-dark);
+    padding: 10px 16px;
 
     outline: none;
 
     transition:
-      border-color 200ms ease,
-      box-shadow 200ms ease;
+    border-color 200ms ease,
+    box-shadow 200ms ease;
   }
 
   .rk-input::placeholder {
@@ -348,9 +343,6 @@
 
   .rk-input:focus {
     border-color: var(--color-brand-primary);
-
-    box-shadow:
-      0 0 0 3px rgba(250, 204, 21, 0.12);
   }
 
 
