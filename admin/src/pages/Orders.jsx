@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ChevronRight, Eye, X } from "lucide-react";
+import { ChevronRight, Eye, ExternalLink, MapPin, X } from "lucide-react";
 import { adminApi } from "../lib";
 
 const statuses = [
@@ -37,6 +37,91 @@ const Info = ({ label, value }) => (
 );
 
 const money = (n) => `₹${Number(n || 0).toFixed(2)}`;
+
+const DeliveryLocation = ({ order }) => {
+    const latitude = Number(order?.latitude);
+    const longitude = Number(order?.longitude);
+    const accuracy = Number(order?.location_accuracy);
+
+    const hasLocation =
+        Number.isFinite(latitude) &&
+        Number.isFinite(longitude) &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180;
+
+    if (!hasLocation) {
+        return (
+            <section className="mt-6 rounded-xl border border-brand-border-light bg-brand-surface-soft p-5">
+                <div className="flex items-start gap-3">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-dark text-white">
+                        <MapPin size={17} />
+                    </div>
+                    <div>
+                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-text-dark/90">
+                            Delivery Location
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-brand-text-dark/70">
+                            No pinned location
+                        </p>
+                        <p className="mt-1 text-xs text-brand-text-dark/55">
+                            The customer did not provide GPS coordinates. Use the written address for delivery.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+    const embedUrl = `https://www.google.com/maps?q=${latitude},${longitude}&z=16&output=embed`;
+
+    return (
+        <section className="mt-6 overflow-hidden rounded-xl border border-brand-primary/20 bg-white">
+            <div className="flex flex-col gap-3 border-b border-brand-border-light bg-brand-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-start gap-3">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-primary text-black">
+                        <MapPin size={17} />
+                    </div>
+                    <div className="min-w-0">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-text-dark/90">
+                            Pinned Delivery Location
+                        </p>
+                        <p className="mt-1 break-all text-xs font-medium text-brand-text-dark/65">
+                            {latitude.toFixed(6)}, {longitude.toFixed(6)}
+                            {Number.isFinite(accuracy) && accuracy >= 0 && (
+                                <span className="ml-2">
+                                    · ±{Math.round(accuracy)}m accuracy
+                                </span>
+                            )}
+                        </p>
+                    </div>
+                </div>
+
+                <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-brand-primary px-4 py-2 text-xs font-bold text-black transition hover:bg-brand-primary-hover"
+                >
+                    <ExternalLink size={14} />
+                    Open in Google Maps
+                </a>
+            </div>
+
+            <div className="h-64 w-full bg-brand-surface-soft sm:h-72">
+                <iframe
+                    title={`Pinned delivery location for order ${order.order_id}`}
+                    src={embedUrl}
+                    className="h-full w-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                />
+            </div>
+        </section>
+    );
+};
 
 export default function Orders() {
     const [orders, setOrders] = useState([]);
@@ -170,13 +255,13 @@ export default function Orders() {
                                 className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-brand-surface-soft/60"
                             >
                                 <div className="min-w-0 flex-1">
-                                    <b className="block text-brand-text-dark">
+                                    <b className="block font-medium text-brand-text-dark text-sm">
                                         #{o.order_id}
                                     </b>
-                                    <span className="mt-0.5 block text-xs text-brand-text-dark/50">
+                                    <span className="mt-1 block text-[13px] text-brand-text-dark/70 font-medium">
                                         {o.customer_name} · {o.phone}
                                     </span>
-                                    <span className="mt-1 block font-black tracking-tight text-brand-text-dark">
+                                    <span className="mt-1 block font-bold text-sm text-brand-text-dark">
                                         {money(o.total)}
                                     </span>
                                 </div>
@@ -232,6 +317,8 @@ export default function Orders() {
                                 value={selected.instructions || "—"}
                             />
                         </div>
+
+                        <DeliveryLocation order={selected} />
 
                         {/* Total block */}
                         <div className="mt-6 rounded-xl border border-brand-primary/30 bg-brand-primary/5 p-5">

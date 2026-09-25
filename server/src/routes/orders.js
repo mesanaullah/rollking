@@ -15,6 +15,14 @@ const createSchema = z.object({
         address: z.string().max(500).optional().default(""),
         deliveryType: z.enum(["home", "pickup"]).default("home"),
         instructions: z.string().max(200).optional().default(""),
+        location: z.object({
+            latitude: z.number().finite().min(-90).max(90),
+            longitude: z.number().finite().min(-180).max(180),
+            accuracy: z.number().finite().nonnegative().max(100000).nullable().optional(),
+        }).nullable().optional(),
+        latitude: z.number().finite().min(-90).max(90).nullable().optional(),
+        longitude: z.number().finite().min(-180).max(180).nullable().optional(),
+        locationAccuracy: z.number().finite().nonnegative().max(100000).nullable().optional(),
     }),
     items: z.array(z.object({ id: z.string().uuid(), quantity: z.number().int().min(1).max(50) })).min(1),
     paymentMethod: z.literal("COD").default("COD"),
@@ -33,7 +41,18 @@ async function buildOrderPayload(input) {
         throw error;
     }
 
-    const phone = normalizePhone(parsed.data.customer.phone);
+    const customer = parsed.data.customer;
+    const location = customer.location ?? (
+        customer.latitude !== undefined && customer.longitude !== undefined
+            ? {
+                latitude: customer.latitude,
+                longitude: customer.longitude,
+                accuracy: customer.locationAccuracy ?? undefined,
+            }
+            : null
+    );
+
+    const phone = normalizePhone(customer.phone);
     if (!/^[6-9]\d{9}$/.test(phone)) {
         const error = new Error("Enter a valid 10-digit Indian mobile number.");
         error.status = 400;
@@ -73,7 +92,18 @@ async function buildOrderPayload(input) {
     const total = roundMoney(subtotal + deliveryCharge);
     const profit = roundMoney(total - customerCost);
 
-    return { parsed: parsed.data, phone, items, subtotal: roundMoney(subtotal), deliveryCharge, discount: 0, total, customerCost: roundMoney(customerCost), profit };
+    return {
+        parsed: parsed.data,
+        phone,
+        location,
+        items,
+        subtotal: roundMoney(subtotal),
+        deliveryCharge,
+        discount: 0,
+        total,
+        customerCost: roundMoney(customerCost),
+        profit,
+    };
 }
 
 router.post("/", async (req, res, next) => {
@@ -83,7 +113,23 @@ router.post("/", async (req, res, next) => {
         let inserted = null;
 
         for (let attempt = 0; attempt < 5; attempt += 1) {
-            const { data, error } = await supabase.from("orders").insert({ order_id: orderId, customer_name: built.parsed.customer.fullName.trim(), phone: built.phone, locality: built.parsed.customer.locality, address: built.parsed.customer.address || null, delivery_type: built.parsed.customer.deliveryType, instructions: built.parsed.customer.instructions || null, payment_method: "COD", status: "placed", subtotal: built.subtotal, delivery_charge: built.deliveryCharge, discount: built.discount, total: built.total, customer_cost: built.customerCost, profit: built.profit }).select("*").single();
+            const { data, error } = await supabase.from("orders").insert({ order_id: orderId, customer_name: built.parsed.customer.fullName.trim(),
+                phone: built.phone,
+                locality: built.parsed.customer.locality.trim(),
+                address: built.parsed.customer.address?.trim() || null,
+                delivery_type: built.parsed.customer.deliveryType,
+                instructions: built.parsed.customer.instructions?.trim() || null,
+                latitude: built.location?.latitude ?? null,
+                longitude: built.location?.longitude ?? null,
+                location_accuracy: built.location?.accuracy ?? null,
+                payment_method: "COD",
+                status: "placed",
+                subtotal: built.subtotal,
+                delivery_charge: built.deliveryCharge,
+                discount: built.discount,
+                total: built.total,
+                customer_cost: built.customerCost,
+                profit: built.profit }).select("*").single();
 
             if (!error) {
                 inserted = data; break;
@@ -121,42 +167,6 @@ router.post("/", async (req, res, next) => {
     }
 });
 
-// router.get("/track", async (req, res, next) => {
-//     try {
-//         const orderId = String(req.query.orderId || "").trim();
-//         const phone = normalizePhone(req.query.phone);
-
-//         if (!orderId || !/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({
-//             message: "Order ID and valid phone number are required."
-//         });
-
-//         const { data: order, error } = await supabase.from("orders").select("*").eq("order_id", orderId).eq("phone", phone).maybeSingle();
-//         if (error) throw error;
-//         if (!order) return res.status(404).json({
-//             message: "Order not found. Check your Order ID and phone number."
-//         });
-
-//         const [{ data: items, error: itemError }, { data: history, error: historyError }] = await Promise.all([
-//             supabase.from("order_items").select("id,product_name,image_url,unit_price,quantity,line_total").eq("order_id", order.id).order("created_at"),
-//             supabase.from("order_status_history").select("status,note,created_at").eq("order_id", order.id).order("created_at", { ascending: true }),
-//         ]);
-
-//         if (itemError) throw itemError;
-//         if (historyError) throw historyError;
-
-//         res.json({
-//             order: {
-//                 ...order,
-//                 items: items || [],
-//                 history: history || []
-//             }
-//         });
-
-//     } catch (err) {
-//         next(err);
-//     }
-// });
-
 router.get("/track", async (req, res, next) => {
     try {
         const orderId = String(req.query.orderId || "").trim();
@@ -168,36 +178,54 @@ router.get("/track", async (req, res, next) => {
             });
         }
 
-        if (
-            phone &&
-            !/^[6-9]\d{9}$/.test(phone)
-        ) {
+        if (phone && !/^[6-9]\d{9}$/.test(phone)) {
             return res.status(400).json({
                 message: "Enter a valid 10-digit mobile number.",
             });
         }
 
+        // Never expose the customer's private GPS coordinates through the
+        // public tracking endpoint. Pinned coordinates are admin-only data.
+        const orderSelect = `
+            order_id,
+            status,
+            placed_at,
+            updated_at,
+            delivered_at,
+            customer_name,
+            locality,
+            address,
+            delivery_type,
+            instructions,
+            payment_method,
+            subtotal,
+            delivery_charge,
+            discount,
+            total,
+            order_items (
+                id,
+                product_name,
+                image_url,
+                unit_price,
+                quantity,
+                line_total
+            ),
+            order_status_history (
+                status,
+                note,
+                created_at
+            )
+        `;
+
         let query = supabase
             .from("orders")
-            .select(`
-                *,
-                order_items (*),
-                order_status_history (*)
-            `);
+            .select(orderSelect);
 
-        if (orderId) {
-            query = query.eq("order_id", orderId);
-        }
-
-        if (phone) {
-            query = query.eq("phone", phone);
-        }
+        if (orderId) query = query.eq("order_id", orderId);
+        if (phone) query = query.eq("phone", phone);
 
         const { data, error } = await query;
-
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         if (!data || data.length === 0) {
             return res.status(404).json({
@@ -205,25 +233,17 @@ router.get("/track", async (req, res, next) => {
             });
         }
 
-        // Order ID → one order
+        // Order ID -> one order.
         if (orderId) {
-            const order = data[0];
-
-            return res.json({
-                order,
-            });
+            return res.json({ order: data[0] });
         }
 
-        // Phone only → latest order
+        // Phone only -> latest order.
         const order = [...data].sort(
-            (a, b) =>
-                new Date(b.placed_at) -
-                new Date(a.placed_at)
+            (a, b) => new Date(b.placed_at) - new Date(a.placed_at)
         )[0];
 
-        return res.json({
-            order,
-        });
+        return res.json({ order });
     } catch (err) {
         next(err);
     }

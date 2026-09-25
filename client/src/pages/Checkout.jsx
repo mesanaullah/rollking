@@ -84,6 +84,13 @@ const Checkout = () => {
         deliveryType: "home",
         instructions: "",
     });
+
+    const [location, setLocation] = useState({
+        latitude: null,
+        longitude: null,
+        accuracy: null,
+    });
+
     const [errors, setErrors] = useState({});
     const [placing, setPlacing] = useState(false);
     const [serverError, setServerError] = useState("");
@@ -96,6 +103,40 @@ const Checkout = () => {
         setForm((x) => ({ ...x, [name]: value }));
         setErrors((x) => ({ ...x, [name]: "" }));
         setServerError("");
+    };
+
+    const pinLocation = () => {
+        if (!navigator.geolocation) {
+            setServerError("Location services are not supported by your browser.");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                setLocation({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                    accuracy: Number.isFinite(position.coords.accuracy)
+                        ? position.coords.accuracy
+                        : null,
+                });
+                setServerError("");
+
+            },
+            (error) => {
+                if (error.code === error.PERMISSION_DENIED) {
+                    setServerError("Location permission was denied. Please allow location access and try again.");
+
+                } else {
+                    setServerError("Unable to get your location. Please try again.");
+                }
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0,
+            }
+        );
     };
 
     const validate = () => {
@@ -124,7 +165,15 @@ const Checkout = () => {
 
         try {
             const { order } = await api.orders.create({
-                customer: form,
+                customer: {
+                    ...form,
+                    location: {
+                        latitude: location.latitude,
+                        longitude: location.longitude,
+                        accuracy: location.accuracy,
+                    },
+                },
+
                 items: items.map((item) => ({
                     id: item.id,
                     quantity: item.quantity,
@@ -145,14 +194,12 @@ const Checkout = () => {
 
     return (
         <main className="bg-brand-surface-soft">
+            <section className="relative min-h-100 overflow-hidden bg-brand-dark sm:min-h-115">
+                <div className="absolute inset-0 bg-[url('https://res.cloudinary.com/lyyvf2pr/image/upload/v1790364578/rollking-checkout.jpg')] bg-cover bg-center" />
+                <div className="absolute inset-0 bg-black/25" />
+                <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/60 to-black/10" />
 
-            {/* Hero */}
-            <section className="relative min-h-64 overflow-hidden bg-brand-dark sm:min-h-72">
-                <div className="absolute inset-0 bg-[url('/checkout/checkout-hero.jpg')] bg-cover bg-center" />
-                <div className="absolute inset-0 bg-black/65" />
-                <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/60 to-black/20" />
-
-                <div className="rk-container relative flex min-h-64 items-center sm:min-h-72">
+                <div className="rk-container relative flex min-h-100 items-center sm:min-h-115">
                     <div>
                         <h1 className="text-[clamp(2.8rem,8vw,5.5rem)] font-black font-serif leading-[.9] text-white">
                             Complete Your <span className="text-brand-primary">Order</span>
@@ -245,6 +292,54 @@ const Checkout = () => {
                                     placeholder="House No., Street, Landmark, etc."
                                 />
                             </Field>
+
+                            <div className="rounded-xl border border-brand-primary/20 bg-brand-primary/5 p-4">
+                                <div className="flex items-start gap-3">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-primary text-black">
+                                        <MapPin size={20} />
+                                    </div>
+
+                                    <div className="min-w-0 flex-1">
+                                        <h3 className="text-sm font-bold text-brand-text-dark">Pin Your Delivery Location</h3>
+                                        <p className="mt-1 text-xs text-brand-text-dark/70">Pin your current location so our delivery partner can find you easily.</p>
+
+                                        {location.latitude !== null && location.longitude !== null ? (
+                                            <div className="mt-3">
+                                                <div className="flex items-center gap-2 text-sm font-semibold text-brand-success">
+                                                    <CheckCircle2 size={17} /> Location pinned successfully
+                                                </div>
+
+                                                <p className="mt-1 text-[11px] text-brand-text-dark/60">
+                                                    {location.latitude.toFixed(6)},{" "}
+                                                    {location.longitude.toFixed(6)}
+                                                    {location.accuracy !== null && (
+                                                        <>
+                                                            <span className="mx-1">·</span>
+                                                            ±{Math.round(location.accuracy)}m accuracy
+                                                        </>
+                                                    )}
+                                                </p>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={pinLocation}
+                                                    className="mt-3 text-xs font-bold text-brand-danger underline"
+                                                >
+                                                    Update Location
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={pinLocation}
+                                                className="mt-3 inline-flex items-center gap-2 cursor-pointer rounded-md bg-brand-primary px-4 py-2 text-xs font-bold text-black transition hover:bg-brand-primary-hover"
+                                            >
+                                                <MapPin size={15} /> Pin My Location
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
 
                             <div>
                                 <h3 className="mb-3 flex items-center gap-2 text-base font-bold text-brand-text-dark">

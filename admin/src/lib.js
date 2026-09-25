@@ -28,7 +28,7 @@ export const adminApi = {
             body: JSON.stringify({ email, password })
         }),
     me: () => request("/auth/me"),
-    
+
     products: {
         list: () => request("/products"),
         create: (form) => request("/products", { method: "POST", body: form }), update: (id, form) => request(`/products/${id}`, { method: "PUT", body: form }), remove: (id) => request(`/products/${id}`, { method: "DELETE" })
@@ -55,7 +55,10 @@ export const adminApi = {
 
     orders: {
         list: (page = 1) => request(`/orders/admin?page=${page}&limit=50`),
-        detail: (id) => request(`/orders/admin/${id}`), status: (id, status, note = "") => request(`/orders/admin/${id}/status`, { method: "PATCH", body: JSON.stringify({ status, note }) }), stats: (month) => request(`/orders/admin/stats?month=${month}`)
+        latest: () => request(`/orders/admin?page=1&limit=10`),
+        detail: (id) => request(`/orders/admin/${id}`),
+        status: (id, status, note = "") => request(`/orders/admin/${id}/status`, { method: "PATCH", body: JSON.stringify({ status, note }) }),
+        stats: (month) => request(`/orders/admin/stats?month=${month}`)
     },
 
     reports: {

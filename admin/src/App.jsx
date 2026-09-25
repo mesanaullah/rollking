@@ -6,8 +6,7 @@ import {
     LogOut,
     PackagePlus,
     LayoutDashboard,
-    Menu, Crown,
-    X,
+    Menu, Crown, X,
 } from "lucide-react";
 import { adminApi, clearToken, getToken } from "./lib";
 import Login from "./pages/Login";
@@ -15,6 +14,9 @@ import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
 import Orders from "./pages/Orders";
 import Reports from "./pages/Reports";
+
+import NotificationBell from "./components/NotificationBell";
+
 
 
 // PROTECTED
@@ -121,8 +123,8 @@ function Layout({ children }) {
                             >
                                 {({ isActive }) => (
                                     <>
-                                        <span className={`absolute left-0 top-1/2 h-6 w-0.5 -translate-y-1/2 rounded-full bg-brand-primary transition-opacity ${isActive ? "opacity-0" : "opacity-0"}`}/>
-                                        <Icon size={18}  className={ isActive ? "text-black": "text-brand-text-muted transition-colors group-hover:text-brand-primary"}/>
+                                        <span className={`absolute left-0 top-1/2 h-6 w-0.5 -translate-y-1/2 rounded-full bg-brand-primary transition-opacity ${isActive ? "opacity-0" : "opacity-0"}`} />
+                                        <Icon size={18} className={isActive ? "text-black" : "text-brand-text-muted transition-colors group-hover:text-brand-primary"} />
                                         <span className="flex-1">{label}</span>
                                     </>
                                 )}
@@ -137,7 +139,7 @@ function Layout({ children }) {
                         onClick={logout}
                         className="group flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-brand-text-muted transition-all duration-200 hover:bg-brand-danger/10 hover:text-brand-danger cursor-pointer"
                     >
-                        <LogOut size={19} className="transition-transform group-hover:-translate-x-0.5"/>Logout
+                        <LogOut size={19} className="transition-transform group-hover:-translate-x-0.5" />Logout
                     </button>
                     <p className="px-3 pt-2 text-[10px] font-medium text-brand-text-muted/50">
                         Roll King © {new Date().getFullYear()}
@@ -149,7 +151,7 @@ function Layout({ children }) {
             <div className="lg:pl-64">
                 <header className="sticky top-0 z-30 border-b border-brand-border-light bg-brand-surface/90 backdrop-blur-md">
                     <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
-                        
+
                         {/* Left for mobile */}
                         <div className="flex items-center gap-3 sm:hidden">
                             <button
@@ -165,20 +167,23 @@ function Layout({ children }) {
                         <p className="hidden text-sm font-bold uppercase tracking-widest text-brand-text-dark md:block">Roll King Admin</p>
 
                         {/* Right */}
-                        <a
-                            href={
-                                import.meta.env.VITE_CLIENT_URL ||
-                                "http://localhost:5173"
-                            }
-                            target="_blank"
-                            rel="noreferrer"
-                            className="group inline-flex items-center gap-2 rounded-md border border-brand-primary/40 bg-brand-primary/10 px-3.5 py-2 text-xs font-bold uppercase tracking-widest text-brand-primary-dark transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary hover:bg-brand-primary hover:text-black"
-                        >
-                            View Website
-                            <span className="transition-transform duration-200 group-hover:translate-x-0.5">
-                                ↗
-                            </span>
-                        </a>
+                        <div className="flex items-center gap-2">
+                            <NotificationBell />
+                            <a
+                                href={
+                                    import.meta.env.VITE_CLIENT_URL ||
+                                    "http://localhost:5173"
+                                }
+                                target="_blank"
+                                rel="noreferrer"
+                                className="hidden sm:inline-flex group  items-center gap-2 rounded-md border border-brand-primary/40 bg-brand-primary/10 px-3.5 py-2 text-xs font-bold uppercase tracking-widest text-brand-primary-dark transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary hover:bg-brand-primary hover:text-black"
+                            >
+                                View Website
+                                <span className="transition-transform duration-200 group-hover:translate-x-0.5">
+                                    ↗
+                                </span>
+                            </a>
+                        </div>
                     </div>
                 </header>
 
