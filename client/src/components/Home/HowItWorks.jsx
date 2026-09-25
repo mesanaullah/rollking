@@ -76,7 +76,7 @@ const HowItWorks = () => {
                             How It Works?
                         </h2>
                     </div>
-                    <p className="mt-2 text-sm sm:text-base font-medium text-brand-text-dark/80 ">Get your favorite rolls in just a few simple steps!</p>
+                    <p className="mt-2 text-sm sm:text-base font-medium text-brand-text-dark/80 ">Get your favorite foods in just a few simple steps!</p>
                 </div>
 
                 {/* Steps */}

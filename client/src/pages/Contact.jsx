@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useForm } from "@formspree/react";
 import { Link } from "react-router-dom";
 import {
     ArrowRight,
@@ -17,6 +18,21 @@ import {
     ShoppingCart
 } from "lucide-react";
 
+const ShieldCheckIcon = () => {
+    return (
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-brand-primary">
+                <span className="text-xs font-black text-brand-primary">✓</span>
+            </div>
+        </div>
+    );
+};
+
+const MAX_NAME_LENGTH = 50;
+const MAX_PHONE_LENGTH = 10;
+const MAX_EMAIL_LENGTH = 100;
+const MAX_MESSAGE_LENGTH = 500;
+
 const Contact = () => {
     const [formData, setFormData] = useState({
         name: "",
@@ -26,6 +42,25 @@ const Contact = () => {
     });
 
     const [submitted, setSubmitted] = useState(false);
+    const [
+        formspreeState,
+        formspreeSubmit,
+        resetFormspree,
+    ] = useForm("mjykoqwa");
+
+    useEffect(() => {
+        if (formspreeState.succeeded) {
+            setFormData({
+                name: "",
+                phone: "",
+                email: "",
+                message: "",
+            });
+
+            setSubmitted(true);
+        }
+    }, [formspreeState.succeeded]);
+
     const deliveryAreas = [
         "Simri Bakhtiyarpur",
         "Sarbela",
@@ -56,38 +91,36 @@ const Contact = () => {
         }));
     };
 
-    const handleSubmit = (event) => {
-        event.preventDefault();
+    const handleSubmit = (e) => {
+        const phone = formData.phone.trim();
 
-        console.log("Contact form:", formData);
-        setSubmitted(true);
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+            e.preventDefault();
+            return;
+        }
 
-        setFormData({
-            name: "",
-            phone: "",
-            email: "",
-            message: "",
-        });
+        formspreeSubmit(e);
     };
+
 
     return (
         <main className="bg-brand-surface-soft">
-            <section className="relative min-h-100 overflow-hidden bg-brand-dark sm:min-h-117.5 lg:min-h-125">
-                <div className="absolute inset-0 bg-[url('/contact/contact-hero.jpg')] bg-cover bg-center" />
-                <div className="absolute inset-0 bg-black/60" />
-                <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/65 to-black/20" />
+            <section className="relative min-h-100 overflow-hidden bg-brand-dark sm:min-h-115">
+                <div className="absolute inset-0 bg-[url('https://res.cloudinary.com/lyyvf2pr/image/upload/v1790335487/rollking_contact_hero.jpg')] bg-cover bg-center" />
+                <div className="absolute inset-0 bg-black/15" />
+                <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/60 to-black/10" />
 
-                <div className="mx-auto flex min-h-100 max-w-7xl items-center px-4 sm:min-h-117.5 sm:px-6 lg:min-h-125 lg:px-8">
+                <div className="mx-auto flex min-h-100 max-w-7xl items-center px-4 sm:min-h-115 lg:px-8">
                     <div className="relative z-10 w-full">
                         <div className="max-w-3xl">
-                            <h1 className="mt-4 text-5xl font-serif font-black uppercase leading-[0.85] tracking-[-0.04em] text-white sm:text-6xl md:text-7xl lg:text-[6rem]">
+                            <h1 className="mt-4 text-[clamp(3.8rem,10vw,7.8rem)] font-serif font-black uppercase leading-[0.85] tracking-[-0.04em] text-white">
                                 Contact <span className="text-brand-primary">Roll King</span>
                             </h1>
 
                             <div className="mt-5 flex items-center gap-3">
-                                <span className="h-0.75 w-10 rounded-full bg-brand-primary sm:w-14" />
+                                <span className="h-0.75 w-8 rounded-full bg-brand-primary sm:w-14" />
                                 <p className="text-base sm:text-xl font-medium italic text-white">We're Always Here for You!</p>
-                                <span className="h-0.75 w-10 rounded-full bg-brand-primary sm:w-14" />
+                                <span className="h-0.75 w-8 rounded-full bg-brand-primary sm:w-14" />
                             </div>
                         </div>
 
@@ -160,8 +193,17 @@ const Contact = () => {
 
                                     <button
                                         type="button"
-                                        onClick={() => setSubmitted(false)}
-                                        className="rk-btn-primary mt-5 test-sm font-semibold gap-2"
+                                        onClick={() => {
+                                            resetFormspree();
+                                            setSubmitted(false);
+                                            setFormData({
+                                                name: "",
+                                                phone: "",
+                                                email: "",
+                                                message: "",
+                                            });
+                                        }}
+                                        className="rk-btn-primary mt-5 text-sm font-semibold gap-2"
                                     >
                                         Send Another Message
                                     </button>
@@ -174,13 +216,19 @@ const Contact = () => {
                                             Your Name <span className="text-brand-danger">*</span>
                                         </label>
                                         <input
-                                            id="name"
-                                            name="name"
                                             type="text"
+                                            name="name"
                                             value={formData.name}
-                                            onChange={handleChange}
-                                            required placeholder="Enter your name"
-                                            className="rk-input bg-white text-sm text-brand-text-dark"
+                                            onChange={(e) =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    name: e.target.value.slice(0, MAX_NAME_LENGTH),
+                                                }))
+                                            }
+                                            maxLength={MAX_NAME_LENGTH}
+                                            placeholder="Your name"
+                                            required
+                                            className="rk-input mt-2"
                                         />
                                     </div>
 
@@ -192,13 +240,22 @@ const Contact = () => {
                                         </label>
 
                                         <input
-                                            id="phone"
-                                            name="phone"
                                             type="tel"
+                                            name="phone"
                                             value={formData.phone}
-                                            onChange={handleChange}
-                                            required placeholder="Enter your phone number"
-                                            className="rk-input text-sm bg-white text-brand-text-dark"
+                                            onChange={(e) => {
+                                                const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    phone: value,
+                                                }));
+                                            }}
+                                            maxLength={MAX_PHONE_LENGTH}
+                                            inputMode="numeric"
+                                            pattern="[6-9][0-9]{9}"
+                                            placeholder="Enter 10-digit mobile number"
+                                            required
+                                            className="rk-input mt-2"
                                         />
                                     </div>
 
@@ -210,13 +267,19 @@ const Contact = () => {
                                         </label>
 
                                         <input
-                                            id="email"
-                                            name="email"
                                             type="email"
+                                            name="email"
                                             value={formData.email}
-                                            onChange={handleChange}
-                                            placeholder="Enter your email"
-                                            className="rk-input text-sm bg-white text-brand-text-dark"
+                                            onChange={(e) =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    email: e.target.value.slice(0, MAX_EMAIL_LENGTH),
+                                                }))
+                                            }
+                                            maxLength={MAX_EMAIL_LENGTH}
+                                            placeholder="you@example.com"
+                                            required
+                                            className="rk-input mt-2"
                                         />
                                     </div>
 
@@ -228,24 +291,39 @@ const Contact = () => {
                                         </label>
 
                                         <textarea
-                                            id="message"
                                             name="message"
                                             value={formData.message}
-                                            onChange={handleChange}
+                                            onChange={(e) =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    message: e.target.value.slice(0, MAX_MESSAGE_LENGTH),
+                                                }))
+                                            }
+                                            maxLength={MAX_MESSAGE_LENGTH}
+                                            rows={6}
+                                            placeholder="How can we help?"
                                             required
-                                            rows={5}
-                                            maxLength={1000}
-                                            placeholder="Type your message here..."
-                                            className="rk-input text-sm min-h-32.5 resize-y bg-white text-brand-text-dark"
+                                            className="rk-input mt-2 resize-none"
                                         />
+
+                                        <p className="mt-1 text-right text-xs text-brand-text-dark/50">
+                                            {formData.message.length}/{MAX_MESSAGE_LENGTH}
+                                        </p>
                                     </div>
+
+                                    {formspreeState.errors && (
+                                        <p className="text-sm font-medium text-brand-danger">
+                                            Something went wrong while sending your message. Please try again.
+                                        </p>
+                                    )}
 
                                     <button
                                         type="submit"
-                                        className="rk-btn-primary w-full text-sm font-semibold gap-2"
+                                        disabled={formspreeState.submitting}
+                                        className="rk-btn-primary w-full text-sm font-semibold gap-2 disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         <Send size={16} strokeWidth={2} />
-                                        Send Message
+                                        {formspreeState.submitting ? "Sending..." : "Send Message"}
                                     </button>
                                 </form>
                             )}
@@ -259,7 +337,7 @@ const Contact = () => {
                             </div>
 
                             <div className="relative z-10 mt-7 space-y-6">
-                                <a href="tel:+9162083381993" className="group flex gap-4">
+                                <a href="tel:+916205381993" className="group flex gap-4">
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-primary text-black">
                                         <Phone size={20} />
                                     </div>
@@ -267,7 +345,7 @@ const Contact = () => {
                                     <div>
                                         <h3 className="text-sm sm:text-base font-bold text-brand-text-dark">Call / WhatsApp</h3>
                                         <p className="mt-0.5 text-sm font-medium text-brand-text-dark">
-                                            +91 620 8338 1993
+                                            +91 6205 381 993
                                         </p>
 
                                         <p className="text-xs text-brand-text-dark/80 sm:text-sm">
@@ -277,14 +355,14 @@ const Contact = () => {
                                 </a>
 
                                 {/* WhatsApp */}
-                                <a href="https://wa.me/9162083381993" target="_blank" rel="noreferrer" className="group flex gap-4">
+                                <a href="https://wa.me/916205381993" target="_blank" rel="noreferrer" className="group flex gap-4">
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-success text-white">
                                         <MessageCircle size={20} />
                                     </div>
 
                                     <div>
                                         <h3 className="text-sm font-bold text-brand-text-dark sm:text-base">Order on WhatsApp</h3>
-                                        <p className="mt-0.5 text-sm font-medium text-brand-text-dark">+91 620 8338 1993</p>
+                                        <p className="mt-0.5 text-sm font-medium text-brand-text-dark">+91 6205 381 993</p>
 
                                         <p className="text-xs text-brand-text-dark/60 sm:text-sm">
                                             Quick orders, faster response!
@@ -495,14 +573,6 @@ const Contact = () => {
     );
 };
 
-const ShieldCheckIcon = () => {
-    return (
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-brand-primary">
-                <span className="text-xs font-black text-brand-primary">✓</span>
-            </div>
-        </div>
-    );
-};
+
 
 export default Contact;

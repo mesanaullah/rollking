@@ -1,547 +1,352 @@
-import React, { useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React from "react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import { Link, useLocation } from "react-router-dom";
 import {
     ArrowRight,
     Bike,
     Check,
     CheckCircle2,
     Clock3,
-    Crown,
     Download,
     FileText,
     Home,
     MapPin,
-    MessageCircle,
-    Navigation,
-    Phone,
     Search,
     Share2,
     ShieldCheck,
-    ShoppingBag,
     User,
-    Truck,
 } from "lucide-react";
 
-const fallbackOrder = {
-    orderId: "RK2510256842",
-    orderTime: "25 Oct 2024, 06:42 PM",
-    customer: {
-        fullName: "Rahul Kumar",
-        phone: "+91 98765 43210",
-        locality: "Simri Bakhtiyarpur",
-        address: "Ward No. 5, Near Post Office, Simri Bakhtiyarpur, Dist. Saharsa",
-        deliveryType: "home",
-    },
-    items: [
-        {
-            id: "chicken-roll",
-            name: "Chicken Roll",
-            subtitle: "1 Pc",
-            price: 60,
-            quantity: 2,
-            image: "/menu/rolls/chicken-roll.jpg",
-        },
-        {
-            id: "chicken-momos-fried",
-            name: "Chicken Momos (Fried)",
-            subtitle: "10 Pcs",
-            price: 70,
-            quantity: 1,
-            image: "/menu/momos/fried-momos.jpg",
-        },
-        {
-            id: "chicken-biryani",
-            name: "Chicken Biryani",
-            subtitle: "1/2 Kg",
-            price: 120,
-            quantity: 1,
-            image: "/menu/biryani/chicken-biryani.jpg",
-        },
-        {
-            id: "cold-drink",
-            name: "Cold Drink (Coke)",
-            subtitle: "500 ml",
-            price: 40,
-            quantity: 1,
-            image: "/menu/beverages/cold-drink.jpg",
-        },
-    ],
-    itemsTotal: 350,
-    deliveryCharge: 29.99,
-    discount: 0,
-    totalAmount: 379.99,
-    paymentMethod: "COD",
-};
-
-//  SUMMARY ROW
-const SummaryRow = ({ label, value, positive = false }) => {
-    return (
-        <div className="flex items-center justify-between text-sm">
-            <span className="text-brand-text-dark font-medium">{label}</span>
-            <span className={`font-bold ${positive ? "text-brand-success" : "text-brand-text-dark"}`}>{value}</span>
-        </div>
-    );
-};
-
-// DELIVERY DETAIL
-const DeliveryDetail = ({ icon: Icon, value }) => {
-    return (
-        <div className="flex items-start gap-3">
-            <Icon size={16} className="mt-0.5 shrink-0 text-brand-text-dark" />
-            <p className="text-sm  sm:text-base text-brand-text-dark">{value}</p>
-        </div>
-    );
-};
-
-// FEATURE LINE
-const FeatureLine = ({ icon: Icon, text }) => {
-    return (
-        <div className="flex items-center gap-3">
-            <Icon size={24} strokeWidth={1.8} className="text-brand-success" />
-            <span className="text-sm font-medium text-brand-text-dark">{text}</span>
-        </div>
-    );
-};
-
-//  SIMPLE ICONS
-const LeafIcon = ({ size = 23, ...props }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" {...props}>
-        <path d="M20.5 3.5C12 3.7 5.3 7.4 4.1 13.2c-.7 3.2 1.3 6.2 4.4 6.5 5.7.5 9.9-6.2 12-16.2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M4.5 20.5c2.7-4.1 6.2-7.1 10.5-9.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
+const Summary = ({ label, value, green, big }) => (
+    <div className="flex justify-between gap-3">
+        <span className={big ? "font-bold text-black text-base" : "text-brand-dark font-medium"}>{label}</span>
+        <span className={`${green ? "text-brand-success text-sm" : ""} ${big ? "text-2xl font-extrabold text-brand-danger" : "font-bold text-black"}`}>
+            {value}
+        </span>
+    </div>
 );
-
-const HeartIcon = ({ size = 23, ...props }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" {...props}>
-        <path d="M20.8 8.9c0 5.2-8.8 10.1-8.8 10.1S3.2 14.1 3.2 8.9C3.2 6.2 5.1 4.5 7.5 4.5c1.5 0 2.8.8 3.5 2 0.7-1.2 2-2 3.5-2 2.4 0 4.3 1.7 4.3 4.4Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-);
-
-// SERVICE BAR
-const ServiceBar = () => {
-    return (
-        <section className="rk-section-dark py-5 sm:py-6">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-2 lg:grid-cols-4">
-                    <ServiceItem icon="🍃" title="Fresh Ingredients" description="Always Fresh, Always Tasty" />
-                    <ServiceItem icon={<ShieldCheck size={34} strokeWidth={1.8} />} title="Hygienic Food" description="Prepared with Care" bordered />
-                    <ServiceItem icon={<HeartIcon size={35} />} title="Great Taste" description="Loved by Everyone" borderedTop />
-                    <ServiceItem icon={<Bike size={35} strokeWidth={1.8} />} title="Fast Delivery" description="Under 10 KM" bordered borderedTop />
-                </div>
-            </div>
-        </section>
-    );
-};
-
-const ServiceItem = ({
-    icon,
-    title,
-    description,
-    bordered = false,
-    borderedTop = false,
-}) => {
-    return (
-        <div className={`flex items-center gap-3 px-3 py-3 sm:px-5 lg:justify-center ${bordered ? "border-l border-brand-border" : ""} ${borderedTop ? "border-t border-brand-border sm:border-l lg:border-t-0" : ""}`}>
-            {typeof icon === "string" ? (
-                <span className="shrink-0 text-3xl">{icon}</span>
-            ) : (
-                <span className="shrink-0 text-brand-primary">{icon}</span>
-            )}
-
-            <div>
-                <h3 className="text-sm font-bold text-white sm:text-base">{title}</h3>
-                <p className="text-[10px] text-brand-text-muted sm:text-xs">{description}</p>
-            </div>
-        </div>
-    );
-};
 
 const OrderSuccess = () => {
-    const location = useLocation();
-    const navigate = useNavigate();
+    const { state } = useLocation();
+    const order = state?.order;
 
-    const [trackingType, setTrackingType] = useState("orderId");
-    const [trackingValue, setTrackingValue] = useState("");
-    const [trackingMessage, setTrackingMessage] = useState("");
-
-    const order = location.state?.order || fallbackOrder;
-    const items = order.items || fallbackOrder.items;
-
-    const itemsTotal = useMemo(() => {
-        if (typeof order.itemsTotal === "number") {
-            return order.itemsTotal;
-        }
-
-        return items.reduce(
-            (total, item) => total + item.price * item.quantity,
-            0
+    if (!order) {
+        return (
+            <main className="bg-brand-surface-soft">
+                <div className="rk-container py-20 text-center">
+                    <CheckCircle2 size={60} className="mx-auto text-brand-success" />
+                    <h1 className="mt-5 text-3xl font-black text-brand-text-dark">
+                        Order information not found
+                    </h1>
+                    <p className="mt-2 text-brand-text-dark/60">
+                        Track your order using your Order ID and phone number.
+                    </p>
+                    <Link to="/track-order" className="rk-btn-primary mt-6 gap-2">
+                        Track Order <ArrowRight size={18} />
+                    </Link>
+                </div>
+            </main>
         );
-    }, [items, order.itemsTotal]);
+    }
 
-    const deliveryCharge = typeof order.deliveryCharge === "number"
-        ? order.deliveryCharge
-        : fallbackOrder.deliveryCharge;
+    const items = order.items || [];
 
-    const discount = typeof order.discount === "number" ? order.discount : 0;
+    const downloadOrderPDF = () => {
+        const doc = new jsPDF();
 
-    const totalAmount = typeof order.totalAmount === "number"
-        ? order.totalAmount
-        : itemsTotal + deliveryCharge - discount;
+        const orderId = order.order_id || order.orderId || "N/A";
+        const customerName = order.customer_name || order.customer?.fullName || "N/A";
+        const phone = order.phone || order.customer?.phone || "N/A";
+        const locality = order.locality || order.customer?.locality || "";
+        const address = order.address || order.customer?.address || "N/A";
 
-    const customer = order.customer || fallbackOrder.customer;
+        const subtotal = Number(order.subtotal || order.itemsTotal || 0);
+        const deliveryCharge = Number(order.delivery_charge ?? order.deliveryCharge ?? 0);
+        const discount = Number(order.discount || 0);
 
-    const handleTrackOrder = () => {
-        if (!trackingValue.trim()) {
-            setTrackingMessage(
-                trackingType === "orderId"
-                    ? "Please enter your Order ID."
-                    : "Please enter your phone number."
-            );
-            return;
-        }
+        const total = Number(order.total || order.totalAmount || 0);
+        const paymentMethod = order.payment_method || "COD";
 
-        setTrackingMessage(
-            `Tracking ${trackingType === "orderId" ? "Order ID" : "phone number"}: ${trackingValue}`
-        );
+        // Header
+        doc.setFontSize(22);
+        doc.setFont("helvetica", "bold");
+        doc.text("ROLL KING", 14, 20);
 
-        // Replace this with your actual tracking API.
-        // navigate("/track-order", { state: { trackingValue, trackingType } });
-    };
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text("Order Receipt", 14, 27);
 
-    const handleShare = async () => {
-        const shareData = {
-            title: "Roll King Order",
-            text: `My Roll King order ${order.orderId} has been placed successfully.`,
-            url: window.location.href,
-        };
+        // Order ID / Date
+        doc.setFontSize(10);
+        doc.text(`Order ID: ${orderId}`, 196, 20, {
+            align: "right",
+        });
 
-        try {
-            if (navigator.share) {
-                await navigator.share(shareData);
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(window.location.href);
-                setTrackingMessage("Order page link copied.");
-            }
-        } catch {
-            // User closed the share dialog.
-        }
-    };
+        doc.text(`Date: ${order.placed_at
+            ? new Date(order.placed_at).toLocaleString("en-IN")
+            : new Date().toLocaleString("en-IN")}`,
+            196, 27, { align: "right" });
 
-    const handleDownload = () => {
-        window.print();
+        // Divider
+        doc.setDrawColor(220, 220, 220);
+        doc.line(14, 33, 196, 33);
+
+        // Customer Details
+        doc.setFontSize(13);
+        doc.setFont("helvetica", "bold");
+        doc.text("Customer Details", 14, 43);
+
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+
+        doc.text(`Name: ${customerName}`, 14, 51);
+        doc.text(`Phone: ${phone}`, 14, 58);
+
+        const addressLines = doc.splitTextToSize(`Address: ${locality ? `${locality}, ` : ""}${address}`, 175);
+        doc.text(addressLines, 14, 65);
+        const customerSectionBottom = 65 + addressLines.length * 5;
+
+        // Items
+        const itemsStartY = customerSectionBottom + 10;
+
+        doc.setFontSize(13);
+        doc.setFont("helvetica", "bold");
+        doc.text("Items", 14, itemsStartY);
+
+        const tableRows = items.map((item) => {
+            const name = item.product_name || item.name || "Item";
+            const quantity = Number(item.quantity || 0);
+            const unitPrice = Number(item.price || item.unit_price || 0);
+            const lineTotal = Number(item.line_total ?? unitPrice * quantity);
+
+            return [
+                name,
+                quantity,
+                `Rs.${unitPrice.toFixed(2)}`,
+                `Rs.${lineTotal.toFixed(2)}`,
+            ];
+        });
+
+        autoTable(doc, {
+            startY: itemsStartY + 5,
+            head: [["Item", "Qty", "Price", "Amount"]],
+            body: tableRows,
+            theme: "grid",
+            styles: {
+                fontSize: 10,
+                cellPadding: 4,
+            },
+            headStyles: {
+                fontStyle: "bold",
+                textColor: [255, 255, 255],
+                fillColor: [0, 0, 0],
+            },
+            columnStyles: {
+                0: { cellWidth: 90 },
+                1: { cellWidth: 20, halign: "center" },
+                2: { cellWidth: 35, halign: "right" },
+                3: { cellWidth: 37, halign: "right" },
+            },
+        });
+
+        // Order Summary
+        const summaryY = doc.lastAutoTable.finalY + 12;
+
+        doc.setFontSize(13);
+        doc.setFont("helvetica", "bold");
+        doc.text("Order Summary", 14, summaryY);
+
+        autoTable(doc, {
+            startY: summaryY + 5,
+            body: [
+                ["Items Total", `Rs.${subtotal.toFixed(2)}`],
+                ["Delivery Charge", `Rs.${deliveryCharge.toFixed(2)}`],
+                ...(discount > 0 ? [["Discount", `- Rs.${discount.toFixed(2)}`]] : []),
+                [`Total Paid (${paymentMethod})`, `Rs.${total.toFixed(2)}`,],
+            ],
+            theme: "plain",
+            styles: {
+                fontSize: 10,
+                cellPadding: 3,
+            },
+            columnStyles: {
+                0: {
+                    cellWidth: 130,
+                    fontStyle: "bold",
+                },
+                1: {
+                    cellWidth: 52,
+                    halign: "right",
+                    fontStyle: "bold",
+                },
+            },
+            didParseCell: (data) => {
+                if (data.row.index === data.table.body.length - 1) {
+                    data.cell.styles.fontSize = 12;
+                    data.cell.styles.fontStyle = "bold";
+                }
+            },
+        });
+
+        // Footer
+        const footerY = doc.lastAutoTable.finalY + 15;
+
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text("Thank you for choosing Roll King!", 105, footerY, { align: "center" });
+
+        doc.setFontSize(8);
+        doc.text(`Order ID: ${orderId}`, 105, footerY + 6, { align: "center" });
+
+        // Download
+        doc.save(`Roll-King-Order-${orderId}.pdf`);
     };
 
     return (
         <main className="bg-brand-surface-soft">
-            <section className="mx-auto max-w-7xl relative overflow-hidden px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
-                <div className="">
-                    <div className="relative overflow-hidden rounded-xl border border-brand-border-light bg-white">
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,193,7,0.08),transparent_35%)]" />
-                        <div className="absolute left-4 top-8 hidden -rotate-12 text-3xl text-brand-primary sm:block">✦</div>
-                        <div className="absolute left-[18%] top-20 hidden text-2xl text-brand-success sm:block">•</div>
-                        <div className="absolute right-[25%] top-14 hidden rotate-12 text-2xl text-brand-primary sm:block">✦</div>
-                        <div className="absolute right-[17%] top-28 hidden text-3xl text-brand-danger sm:block">•</div>
+            <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 ">
+                <div className="rounded-xl border border-brand-border-light bg-white p-6 text-center sm:p-8">
+                    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-success sm:h-24 sm:w-24">
+                        <Check size={52} className="text-white" />
+                    </div>
 
-                        <div className="relative px-4 py-8 text-center sm:px-8 sm:py-10 lg:px-12 lg:py-11">
-                            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-success shadow-[0_8px_25px_rgba(22,163,74,0.18)] sm:h-24 sm:w-24">
-                                <Check size={48} strokeWidth={3.5} className="text-white sm:h-14 sm:w-14" />
-                            </div>
-                            <h1 className="mt-5 text-3xl font-black tracking-tight text-brand-success sm:text-4xl lg:text-5xl">Your Order Placed!</h1>
-                            <p className="mt-2 text-base font-medium text-brand-text-dark sm:text-lg">Thank you for choosing Roll King.</p>
-                            <p className="mt-1 text-sm text-brand-text-dark/65 sm:text-base">We are preparing your delicious food.</p>
+                    <h1 className="mt-5 text-3xl font-black text-brand-success sm:text-5xl">Your Order Placed!</h1>
+                    <p className="mt-2 text-lg font-medium text-brand-text-dark">Thank you for choosing Roll King.</p>
+                    <p className="text-sm text-brand-text-dark/70">We are preparing your delicious food.</p>
 
-                            {/* Order Information */}
-                            <div className="mx-auto mt-6 grid max-w-2xl overflow-hidden rounded-xl bg-brand-success/5 sm:grid-cols-2">
-                                <div className="flex items-center gap-3 border-b border-brand-success/10 px-5 py-4 text-left sm:border-b-0 sm:border-r">
-                                    <FileText size={24} className="shrink-0 text-brand-text-dark" />
-                                    <div>
-                                        <p className="text-xs text-brand-text-dark/70">Order ID</p>
-                                        <p className="mt-0.5 text-sm  sm:text-base font-bold text-brand-text-dark">{order.orderId}</p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-3 px-5 py-4 text-left">
-                                    <Clock3 size={24} className="shrink-0 text-brand-text-dark" />
-                                    <div>
-                                        <p className="text-xs text-brand-text-dark/70">Order Time</p>
-                                        <p className="mt-0.5 text-sm sm:text-base font-bold text-brand-text-dark">{order.orderTime || fallbackOrder.orderTime}</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed text-brand-text-dark/80 sm:text-sm">
-                                You will receive a confirmation call/message shortly.
-                                <br className="hidden sm:block" />
-                                Track your order using your Order ID or Phone Number.
-                            </p>
-
-                            {/* Track button */}
-                            <button
-                                type="button"
-                                onClick={() => document.getElementById("track-order")?.scrollIntoView({ behavior: "smooth", block: "center" })}
-                                className="mt-5 inline-flex items-center justify-center gap-2 rounded-md bg-brand-primary px-6 py-2.5 text-sm sm:text-base font-bold text-black transition-all hover:bg-brand-primary-hover cursor-pointer"
-                            >
-                                <Search size={18} />
-                                Track Your Order
-                                <ArrowRight size={18} />
-                            </button>
-
-                            {/* Secondary Actions */}
-                            <div className="mt-4 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-4">
-                                <Link
-                                    to="/"
-                                    className="flex min-w-40 items-center justify-center gap-2 rounded-md border border-brand-border-light bg-white px-4 py-2.5 text-sm font-semibold text-brand-text-dark transition-colors hover:border-brand-primary hover:bg-brand-primary/5"
-                                >
-                                    <Home size={16} />
-                                    Back to Home
-                                </Link>
-
-                                <button
-                                    type="button"
-                                    onClick={handleDownload}
-                                    className="flex min-w-35 items-center justify-center gap-2 rounded-md border border-brand-border-light bg-white px-4 py-2.5 text-sm font-bold text-brand-text-dark transition-colors hover:border-brand-primary hover:bg-brand-primary/5 cursor-pointer"
-                                >
-                                    <Download size={16} /> Download
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={handleShare}
-                                    className="flex min-w-35 items-center justify-center gap-2 rounded-md border border-brand-border-light bg-white px-4 py-2.5 text-sm font-bold text-brand-text-dark transition-colors hover:border-brand-primary hover:bg-brand-primary/5 cursor-pointer"
-                                >
-                                    <Share2 size={17} />Share
-                                </button>
-                            </div>
-
-                            {/* Right decorative text */}
-                            <div className="absolute bottom-7 right-4 hidden rotate-[-5deg] text-center lg:block">
-                                <Crown size={26} className="mx-auto fill-brand-primary text-brand-primary" />
-                                <p className="mt-1 font-serif text-2xl font-bold italic leading-tight text-brand-success">
-                                    Good Food
-                                    <br />
-                                    Good Mood!
-                                </p>
-                                <span className="mx-auto mt-2 block h-0.75 w-28 rotate-[-deg] rounded-full bg-brand-primary" />
-                            </div>
-
-                            <div className="absolute bottom-5 left-5 hidden rotate-[-7deg] font-serif text-2xl font-bold italic text-brand-text-dark lg:block">
-                                Roll
-                                <br />
-                                Eat
-                                <br />
-                                Repeat!
-                            </div>
+                    <div className="mx-auto mt-6 grid max-w-2xl overflow-hidden rounded-xl bg-brand-success/5 sm:grid-cols-2">
+                        <div className="p-4 text-left">
+                            <small className="text-brand-text-dark text-sm">Order ID</small>
+                            <p className="text-brand-dark font-medium">{order.order_id || order.orderId}</p>
                         </div>
+
+                        <div className="border-t border-brand-success/10 p-4 text-left sm:border-l sm:border-t-0">
+                            <small className="text-brand-text-dark text-sm">Order Time</small>
+                            <p className="text-brand-dark font-medium">
+                                {order.placed_at ? new Date(order.placed_at).toLocaleString("en-IN") : "Just now"}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+                        <Link
+                            to="/track-order"
+                            className="rk-btn-primary gap-2 font-semibold text-sm">
+                            Track Your Order <ArrowRight size={18} />
+                        </Link>
+
+                        <button
+                            type="button"
+                            onClick={downloadOrderPDF}
+                            className="rounded-md border border-brand-border-light px-4 py-2 font-semibold text-sm text-brand-dark cursor-pointer"
+                        >
+                            <Download size={16} className="mr-1 inline" />
+                            Download
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                navigator.share?.({
+                                    title: "Roll King Order",
+                                    text: `Order ${order.order_id || order.orderId} placed successfully.`,
+                                })
+                            }
+                            className="rounded-md border border-brand-border-light px-4 py-2 font-semibold text-sm text-brand-dark cursor-pointer"
+                        >
+                            <Share2 size={16} className="mr-1 inline" />
+                            Share
+                        </button>
                     </div>
                 </div>
             </section>
 
+            {/* Order summary + Delivery details */}
+            <section className="pb-10">
+                <div className="rk-container grid gap-5 lg:grid-cols-2">
+                    <section className="rounded-xl border border-brand-border-light bg-white p-5 sm:p-6">
+                        <h2 className="flex items-center gap-2 border-b border-brand-border-light pb-4 text-xl font-bold text-brand-text-dark">
+                            <FileText size={24} /> Order Summary
+                        </h2>
 
-            {/* ORDER DETAILS */}
-            <section className="pb-7 sm:pb-9">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="grid items-start gap-5 lg:grid-cols-2">
-
-                        {/* ORDER SUMMARY */}
-                        <section className="rounded-xl border border-brand-border-light bg-white p-5  sm:p-6">
-                            <div className="flex items-center gap-3">
-                                <FileText size={24} className="text-brand-text-dark" />
-                                <h2 className="text-lg sm:text-xl font-bold text-brand-text-dark ">Order Summary</h2>
-                            </div>
-
-                            <div className="mt-5 divide-y divide-brand-border-light">
-                                {items.map((item) => (
-                                    <div key={item.id} className="flex items-center gap-3 py-3 first:pt-0">
-                                        <img
-                                            src={item.image}
-                                            alt={item.name}
-                                            className="h-14 w-14 shrink-0 rounded-lg object-cover sm:h-16 sm:w-16"
-                                        />
-
-                                        <div className="min-w-0 flex-1">
-                                            <h3 className="truncate text-sm font-bold text-brand-text-dark sm:text-base">{item.name}</h3>
-                                            <p className="mt-0.5 text-xs text-brand-text-dark/80">{item.subtitle}</p>
-                                        </div>
-
-                                        <p className="shrink-0 text-sm font-bold text-brand-danger sm:text-base">₹{(item.price * item.quantity).toFixed(0)}</p>
+                        <div className="divide-y divide-gray-200">
+                            {items.map((item) => (
+                                <div
+                                    key={item.product_id || item.id}
+                                    className="flex gap-3 py-3"
+                                >
+                                    <img
+                                        src={item.image_url || item.image || "/placeholder-food.jpg"}
+                                        alt={item.product_name || item.name}
+                                        className="h-14 w-14 rounded-lg object-cover"
+                                    />
+                                    <div className="flex-1">
+                                        <p className="text-sm text-black font-bold">{item.product_name || item.name} </p>
+                                        <p className="mt-1 text-sm text-brand-text-dark"> Qty: {item.quantity}</p>
                                     </div>
-                                ))}
-                            </div>
-
-                            <div className="mt-3 space-y-3 border-t border-brand-border-light pt-4">
-                                <SummaryRow label="Items Total" value={`₹${itemsTotal.toFixed(2)}`} />
-                                <SummaryRow label="Delivery Charge" value={`₹${deliveryCharge.toFixed(2)}`} />
-                                <SummaryRow label="Discount" value={`- ₹${discount.toFixed(2)}`} positive />
-
-                                <div className="flex items-center justify-between border-t border-brand-border-light pt-4">
-                                    <span className="text-base font-bold text-brand-text-dark sm:text-lg">Total Paid ({order.paymentMethod || "COD"})</span>
-                                    <span className="text-xl font-black text-brand-danger sm:text-2xl">₹{totalAmount.toFixed(2)}</span>
+                                    <p className="text-base text-brand-danger font-bold">₹ {Number(item.line_total ?? item.price * item.quantity).toFixed(0)}</p>
                                 </div>
-                            </div>
-                        </section>
-
-
-                        {/* DELIVERY DETAILS */}
-                        <section className="rounded-xl border border-brand-border-light bg-white p-5 sm:p-6">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex items-center gap-3">
-                                    <MapPin size={20} className="text-brand-text-dark" />
-                                    <h2 className="text-lg sm:text-xl font-bold text-brand-text-dark">Delivery Details</h2>
-                                </div>
-
-                                <span className="flex items-center gap-1.5 rounded-md bg-brand-primary px-3 py-2 text-sm font-semibold text-black">
-                                    <Bike size={16} />
-                                    Preparing Your Order
-                                </span>
-                            </div>
-
-                            <div className="mt-5 space-y-4">
-                                <DeliveryDetail icon={User} value={customer.fullName} />
-                                <DeliveryDetail icon={Phone} value={customer.phone} />
-                                <DeliveryDetail icon={MapPin} value={customer.locality} />
-                                <DeliveryDetail icon={Home} value={customer.address} />
-                                <DeliveryDetail icon={Truck} value={customer.deliveryType === "pickup" ? "Self Pickup" : "Home Delivery"} />
-
-                                <div className="border-t border-brand-border-light pt-4">
-                                    <div className="flex items-start gap-3">
-                                        <Clock3 size={20} className="mt-0.5 shrink-0 text-brand-text-dark" />
-                                        <div>
-                                            <p className="text-xs text-brand-text-dark/80">Estimated Delivery Time</p>
-
-                                            <p className="mt-0.5 text-lg font-black text-brand-success">
-                                                {customer.deliveryType === "pickup" ? "15-20 Minutes" : "25-35 Minutes"}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Decorative delivery bag */}
-                            <div className="mt-4 hidden justify-end lg:flex">
-                                <div className="rounded-xl bg-brand-primary/10 px-5 py-3 text-center">
-                                    <ShoppingBag size={42} className="mx-auto text-brand-text-dark" />
-
-                                    <p className="mt-1 font-serif text-sm font-bold italic text-brand-text-dark">
-                                        Fresh Food
-                                        <br />
-                                        Happier Mood!
-                                    </p>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
-
-                    {/* TRACK ORDER */}
-                    <section id="track-order" className="mt-5 rounded-xl border border-brand-border-light bg-white p-5 sm:p-6">
-                        <div className="flex items-center gap-2">
-                            <Search size={22} className="text-brand-text-dark" />
-                            <h2 className="text-base sm:text-xl font-bold text-brand-text-dark">Track Your Order</h2>
+                            ))}
                         </div>
 
-                        <div className="mt-4 flex border-b border-brand-border-light">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setTrackingType("orderId");
-                                    setTrackingMessage("");
-                                }}
-                                className={`relative px-4 pb-3 text-sm font-bold cursor-pointer ${trackingType === "orderId" ? "text-brand-text-dark" : "text-brand-text-dark/60"}`}
-                            >
-                                By Order ID
-                                {trackingType === "orderId" && (
-                                    <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-brand-primary" />
-                                )}
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setTrackingType("phone");
-                                    setTrackingMessage("");
-                                }}
-                                className={`relative px-4 pb-3 text-sm font-bold cursor-pointer ${trackingType === "phone" ? "text-brand-text-dark" : "text-brand-text-dark/50"}`}
-                            >
-                                By Phone Number
-                                {trackingType === "phone" && (
-                                    <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-brand-primary" />
-                                )}
-                            </button>
-                        </div>
-
-                        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                            <input
-                                type={trackingType === "phone" ? "tel" : "text"}
-                                value={trackingValue}
-                                onChange={(event) => {
-                                    setTrackingValue(event.target.value);
-                                    setTrackingMessage("");
-                                }}
-                                placeholder={trackingType === "orderId" ? "Enter your Order ID (e.g. RK2510256842)" : "Enter your phone number"}
-                                className="rk-input min-w-0 flex-1 bg-white text-brand-text-dark"
+                        <div className="mt-3 space-y-2 border-t border-brand-border-light pt-4 text-sm">
+                            <Summary
+                                label="Items Total"
+                                value={`₹${Number(order.subtotal || order.itemsTotal || 0).toFixed(2)}`}
                             />
-                            <button
-                                type="button"
-                                onClick={handleTrackOrder}
-                                className="flex items-center justify-center gap-2 rounded-md bg-brand-primary px-6 py-2.5 font-bold text-black transition-colors hover:bg-brand-primary-hover cursor-pointer"
-                            >
-                                Track<ArrowRight size={18} />
-                            </button>
+                            <Summary
+                                label="Delivery Charge"
+                                value={`₹${Number(order.delivery_charge ?? order.deliveryCharge ?? 0).toFixed(2)}`}
+                            />
+                            {/* <Summary
+                                label="Discount"
+                                value={`- ₹${Number(order.discount || 0).toFixed(2)}`}
+                                green
+                            /> */}
+                            <Summary
+                                label={`Total Paid (${order.payment_method || "COD"})`}
+                                value={`₹${Number(order.total || order.totalAmount || 0).toFixed(2)}`}
+                                big
+                            />
                         </div>
-
-                        {trackingMessage ? (
-                            <p className="mt-3 flex items-center gap-2 text-xs font-medium text-brand-text-dark/65">
-                                <CheckCircle2 size={15} className="text-brand-success" />
-                                {trackingMessage}
-                            </p>
-                        ) : (
-                            <p className="mt-3 flex items-center gap-2 text-xs text-brand-text-dark/60">
-                                <ShieldCheck size={15} />
-                                Track your order anytime to know the latest status.
-                            </p>
-                        )}
                     </section>
 
-                    {/* CRAVING AGAIN */}
-                    <section className="relative mt-5 overflow-hidden rounded-xl bg-brand-primary/10">
-                        <div className="grid items-center gap-5 p-5 sm:p-7 lg:grid-cols-[270px_1fr_280px] lg:px-8">
-                            <div className="hidden lg:block">
-                                <img
-                                    src="/home/roll-king-rolls.png"
-                                    alt="Roll King food"
-                                    className="h-37.5 w-full object-contain"
-                                />
-                            </div>
+                    {/* Delivery Details */}
+                    <section className="rounded-xl border border-brand-border-light bg-white p-5 sm:p-6">
+                        <h2 className="flex items-center gap-2 border-b border-brand-border-light pb-4 text-xl font-bold text-brand-text-dark">
+                            <MapPin size={24} /> Delivery Details
+                        </h2>
 
-                            <div className="text-center lg:text-left">
-                                <div className="flex items-center justify-center gap-2 lg:justify-start">
-                                    <Crown size={25} className="fill-brand-primary text-brand-primary" />
-                                    <span className="text-xs font-black uppercase tracking-wide text-brand-text-dark">Roll King</span>
-                                </div>
-
-                                <h2 className="mt-1 text-2xl font-black text-brand-text-dark sm:text-3xl">Craving Again?</h2>
-                                <p className="mt-1 text-sm text-brand-text-dark/70">Explore more delicious items on our menu.</p>
-
-                                <Link
-                                    to="/menu"
-                                    className="mt-4 inline-flex items-center gap-2 rounded-md bg-brand-primary px-5 py-2.5 text-sm font-bold text-black transition-colors hover:bg-brand-primary-hover cursor-pointer">
-                                    Order More Food <ArrowRight size={16} />
-                                </Link>
-                            </div>
-
-                            <div className="border-t border-brand-primary/20 pt-5 lg:border-l lg:border-t-0 lg:pl-7">
-                                <div className="grid grid-cols-1 gap-3">
-                                    <FeatureLine icon={LeafIcon} text="Fresh Ingredients" />
-                                    <FeatureLine icon={ShieldCheck} text="Hygienic Food" />
-                                    <FeatureLine icon={HeartIcon} text="Loved by Everyone" />
-                                </div>
-                            </div>
+                        <div className="mt-5 space-y-4 text-sm">
+                            <p className="flex gap-3 text-brand-dark text-sm">
+                                <User size={20} />{order.customer_name || order.customer?.fullName}
+                            </p>
+                            <p className="flex gap-3 text-brand-dark text-sm">
+                                <span><MapPin size={20} /></span>
+                                {order.locality || order.customer?.locality}
+                            </p>
+                            <p className="flex gap-3 text-brand-dark text-sm">
+                                <Home size={20} /> {order.address || order.customer?.address}
+                            </p>
+                            <p className="flex gap-3 text-brand-dark text-sm">
+                                <Bike size={20} /> {order.delivery_type === "pickup" ? "Self Pickup" : "Home Delivery"}
+                            </p>
+                            <p className="flex gap-3 text-brand-dark text-sm">
+                                <Clock3 size={20} />Estimated Delivery:{" "}
+                                <p className="text-brand-success text-sm font-bold">30-45 Minutes</p>
+                            </p>
                         </div>
+
+                        <Link
+                            to="/track-order"
+                            className="mt-6 flex items-center justify-center gap-2 text-brand-dark text-sm rounded-md bg-brand-primary hover:bg-brand-primary-hover px-5 py-2.5 font-bold cursor-pointer"
+                        >
+                            Track Your Order <Search size={18} />
+                        </Link>
                     </section>
                 </div>
             </section>
-
-            {/* SERVICE BAR */}
-            <ServiceBar />
         </main>
     );
 };

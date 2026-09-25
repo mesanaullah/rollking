@@ -1,12 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle, MapPin, } from "lucide-react";
+import { Phone, MapPin, } from "lucide-react";
 import { FaInstagram, FaFacebook, FaYoutube, FaWhatsapp } from "react-icons/fa6";
 
 
 const Footer = ({
-    whatsappNumber = "9162083381993",
-    phoneNumber = "+91 620 8338 1993",
+    whatsappNumber = "916205381993",
+    phoneNumber = "+91 6205 381 993",
     location = "Simri Bakhtiyarpur",
     deliveryText = "Delivery under 10 KM",
     year = new Date().getFullYear(),
@@ -32,17 +32,21 @@ const Footer = ({
             name: "Contact",
             path: "/contact",
         },
+        {
+            name: "Track Order",
+            path: "/track-order",
+        },
     ];
 
     return (
-        <footer className="relative overflow-hidden bg-[#090909] text-white">
+        <footer className="relative overflow-hidden bg-brand-dark text-white">
 
             {/* TOP DECORATIVE STRIP */}
             <div className="h-0.5 w-full bg-white/10" />
 
             {/* Optional background glow */}
-            <div className="pointer-events-none absolute -left-32 top-0 h-56 w-56 rounded-full bg-[#facc15]/5 blur-3xl" />
-            <div className="pointer-events-none absolute -right-32 bottom-0 h-56 w-56 rounded-full bg-[#facc15]/5 blur-3xl" />
+            <div className="pointer-events-none absolute -left-32 top-0 h-56 w-56 rounded-full bg-brand-primary/5 blur-3xl" />
+            <div className="pointer-events-none absolute -right-32 bottom-0 h-56 w-56 rounded-full bg-brand-primary/5 blur-3xl" />
 
             {/* MAIN FOOTER */}
             <div className="relative mx-auto max-w-7xl px-6 py-6 sm:px-8 lg:py-8">
@@ -64,21 +68,22 @@ const Footer = ({
                     {/* QUICK LINKS */}
                     <div className="border-t border-white/15 pt-7 text-center md:border-l md:border-t-0 md:pl-8 md:pt-0 md:text-left lg:min-h-40 lg:border-l lg:pl-10">
                         <h3 className="text-sm sm:text-base font-semibold text-white">Quick Links</h3>
-                        <nav className="mt-3 flex flex-col gap-1.5">
+                        <div className="mx-auto mt-3 grid w-fit sm:w-full grid-cols-2 gap-x-12 gap-y-1.5">
                             {quickLinks.map((link, index) => (
                                 <Link
                                     key={link.path}
                                     to={link.path}
-                                    className={`w-fit text-sm transition-colors duration-200 
+                                    className={`w-full text-left text-sm transition-colors duration-200 
                                         ${index === 0
-                                            ? "font-semibold text-[#facc15]"
-                                            : "text-white/90 hover:text-[#facc15]"
-                                        }`}
+                                            ? "font-semibold text-brand-primary"
+                                            : "text-white/90 hover:text-brand-primary"
+                                        }`
+                                    }
                                 >
                                     {link.name}
                                 </Link>
                             ))}
-                        </nav>
+                        </div>
                     </div>
 
                     {/* CONTACT */}
@@ -87,23 +92,18 @@ const Footer = ({
 
                         <div className="mt-4 flex flex-col gap-5">
                             <a
-                                href={whatsappLink}
+                                href="tel:+916205381993"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group flex items-center justify-center gap-2 md:justify-start"
+                                className="group flex items-center justify-center gap-3 md:justify-start"
                             >
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0bbf55] text-white transition-transform duration-200 group-hover:scale-105">
-                                    <FaWhatsapp size={20} strokeWidth={2} />
-                                </span>
-                                <span className="text-sm font-medium text-white transition-colors group-hover:text-[#facc15]">{phoneNumber}</span>
+                                <Phone size={16} strokeWidth={2} />
+                                <span className="text-sm font-medium text-white transition-colors group-hover:text-brand-primary">{phoneNumber}</span>
                             </a>
 
                             {/* Location */}
-                            <div className="flex items-start justify-center gap-2 md:justify-start">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center text-white">
-                                    <MapPin size={20} strokeWidth={2} />
-                                </span>
-
+                            <div className="flex items-start justify-center gap-3 md:justify-start">
+                                <MapPin size={18} strokeWidth={2} />
                                 <div className="text-left">
                                     <p className="text-sm font-medium text-white">{location}</p>
                                     <p className="mt-0.5 text-xs text-white/80">({deliveryText})</p>
@@ -118,31 +118,31 @@ const Footer = ({
 
                         <div className="mt-4 flex justify-center gap-7 md:justify-start">
                             <a
-                                href="#"
+                                href="https://www.instagram.com/rollking.in?stkn=cmhweTN3eGZlMXR4"
                                 aria-label="Instagram"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-white transition-all duration-200 hover:-translate-y-1 hover:text-[#facc15]"
+                                className="text-white transition-all duration-200 hover:-translate-y-1 hover:text-brand-primary"
                             >
                                 <FaInstagram size={20} strokeWidth={2} />
                             </a>
 
                             <a
-                                href="#"
+                                href="https://www.facebook.com/share/1J7oMys3zW"
                                 aria-label="Facebook"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-white transition-all duration-200 hover:-translate-y-1 hover:text-[#facc15]"
+                                className="text-white transition-all duration-200 hover:-translate-y-1 hover:text-brand-primary"
                             >
                                 <FaFacebook size={20} strokeWidth={2} fill="currentColor" />
                             </a>
 
                             <a
-                                href="#"
+                                href="https://www.instagram.com/rollking.in?stkn=cmhweTN3eGZlMXR4"
                                 aria-label="YouTube"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-white transition-all duration-200 hover:-translate-y-1 hover:text-[#facc15]"
+                                className="text-white transition-all duration-200 hover:-translate-y-1 hover:text-brand-primary"
                             >
                                 <FaYoutube size={20} strokeWidth={1.8} fill="currentColor" />
                             </a>
@@ -164,7 +164,7 @@ const Footer = ({
                             Built By Earthix
                         </a>
                     </div>
-                    <p className="text-center text-sm font-medium italic tracking-wide text-[#facc15] md:text-right">
+                    <p className="text-center text-sm font-medium italic tracking-wide text-brand-primary md:text-right">
                         Good Food&nbsp; | &nbsp;Good Mood&nbsp; | &nbsp;Roll Like a King!
                     </p>
                 </div>

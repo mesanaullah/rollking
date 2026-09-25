@@ -1,0 +1,12 @@
+{
+    "name": "rollking",
+    "private": true,
+    "scripts": {
+        "dev": "concurrently \"npm --prefix client run dev\" \"npm --prefix admin run dev\" \"npm --prefix server run dev\"",
+        "build": "npm --prefix client run build && npm --prefix admin run build",
+        "start": "npm --prefix server start"
+    },
+    "devDependencies": {
+        "concurrently": "^9.2.1"
+    }
+}

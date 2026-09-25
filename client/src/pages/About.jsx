@@ -62,12 +62,12 @@ const About = () => {
 
     return (
         <main className="bg-brand-surface-soft">
-            <section className="relative min-h-97.5 overflow-hidden bg-brand-dark sm:min-h-117.5 lg:min-h-125">
-                <div className="absolute inset-0 bg-[url('/about/about-hero.jpg')] bg-cover bg-center" />
-                <div className="absolute inset-0 bg-black/60" />
-                <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/65 to-black/20" />
+            <section className="relative min-h-100 overflow-hidden bg-brand-dark sm:min-h-115">
+                <div className="absolute inset-0 bg-[url('https://res.cloudinary.com/lyyvf2pr/image/upload/v1790335566/rollking_about_hero.jpg')] bg-cover bg-center" />
+                <div className="absolute inset-0 bg-black/15" />
+                <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/65 to-transparent" />
 
-                <div className="rk-container relative flex min-h-97.5 items-center sm:min-h-117.5 lg:min-h-125">
+                <div className="rk-container relative flex min-h-100 items-center sm:min-h-115">
                     <div className="">
                         <div className="flex items-center gap-3">
                             <span className="h-0.75 w-12 rounded-full bg-brand-primary" />
@@ -75,13 +75,13 @@ const About = () => {
                             <span className="h-0.75 w-12 rounded-full bg-brand-primary" />
                         </div>
 
-                        <h1 className="mt-1 text-[clamp(3.4rem,9vw,6.8rem)] font-black font-serif uppercase leading-[0.85] tracking-tighter text-brand-text">
+                        <h1 className="mt-1 text-[clamp(3.8rem,10vw,7.8rem)] font-black font-serif uppercase leading-[0.85] tracking-tighter text-brand-text">
                             <span>Roll </span>
                             <span className="text-brand-primary">King</span>
                         </h1>
 
                         <div className="mt-3 flex items-center gap-3">
-                            <p className="text-base sm:text-xl font-medium text-white">
+                            <p className="text-base sm:text-xl italic font-medium text-white">
                                 More Than Just Rolls, It's a Feeling!
                             </p>
                         </div>

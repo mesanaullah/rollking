@@ -10,7 +10,7 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import TrackOrder from './pages/TrackOrder';
-import ScrollToTop from './components/SchoolHeader';
+import ScrollToTop from './components/ScrollToTop';
 
 function App() {
 

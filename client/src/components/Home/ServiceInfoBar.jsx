@@ -31,8 +31,8 @@ const ServiceInfoBar = () => {
     ];
 
     return (
-        <section className="bg-[#f8f5ee] px-3 py-3 sm:px-5 sm:py-4">
-            <div className="mx-auto max-w-7xl overflow-hidden rounded-lg border border-[#e9e2d4] bg-[#fffdf8]">
+        <section className="bg-brand-surface-soft px-3 py-3 sm:px-5 sm:py-4">
+            <div className="mx-auto max-w-7xl overflow-hidden rounded-lg border border-[#e9e2d4] bg-brand-surface">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
                     {services.map((service, index) => {
                         const Icon = service.icon;
@@ -42,7 +42,7 @@ const ServiceInfoBar = () => {
                                 key={service.title}
                                 className={` flex min-h-26.25 items-center gap-4 px-6 py-5 sm:px-8
                                     ${index !== 0
-                                        ? "border-t border-[#ddd6c8] md:border-l md:border-t-0"
+                                        ? "border-t border-brand-border-light md:border-l md:border-t-0"
                                         : ""
                                     }
                                  `}
@@ -68,14 +68,14 @@ const ServiceInfoBar = () => {
                                         <Icon
                                             size={50}
                                             strokeWidth={1.8}
-                                            className="text-[#f4ae0b]"
+                                            className="text-brand-orange"
                                         />
                                     )}
                                 </div>
 
                                 {/* Text */}
                                 <div className="min-w-0">
-                                    <h3 className="text-[14px] sm:text-[16px] font-extrabold leading-tight text-[#252525]">
+                                    <h3 className="text-[14px] sm:text-[16px] font-extrabold leading-tight text-brand-dark">
                                         {service.title}
                                     </h3>
 

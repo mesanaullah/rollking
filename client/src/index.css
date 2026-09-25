@@ -186,6 +186,7 @@
     padding: 8px 16px;
     background: var(--color-brand-primary);
     color: #000;
+    cursor: pointer;
 
     transition:
       transform 200ms ease,
@@ -213,14 +214,13 @@
 
     border: 1px solid var(--color-brand-border);
 
-    border-radius: 0.875rem;
+    border-radius: 6px;
 
     background: var(--color-brand-dark-soft);
     color: var(--color-brand-text);
 
     padding: 0.875rem 1.5rem;
-
-    font-weight: 700;
+    cursor: pointer;
 
     transition:
       border-color 200ms ease,
@@ -271,15 +271,12 @@
     gap: 0.625rem;
 
     border: 2px solid var(--color-brand-primary);
-
-    border-radius: 0.875rem;
+    border-radius: 8px;
 
     background: transparent;
     color: var(--color-brand-primary);
 
-    padding: 0.75rem 1.5rem;
-
-    font-weight: 800;
+    padding: 8px 14px;
 
     transition:
       background-color 200ms ease,
@@ -329,7 +326,7 @@
     border-radius: 6px;
     color: var(--color-brand-text-dark);
     padding: 10px 16px;
-
+    font-size: 14px;
     outline: none;
 
     transition:
