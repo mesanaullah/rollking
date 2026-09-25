@@ -92,7 +92,7 @@ const PopularRollCard = ({ roll, onAdd }) => {
             </div>
 
             <div className="p-2.5 sm:p-3">
-                <h3 className="truncate text-sm font-bold text-brand-text-dark sm:text-base">{roll.name}</h3>
+                <h3 className="text-sm font-bold text-brand-text-dark sm:text-base">{roll.name}</h3>
                 <p className="mt-1 text-xl font-extrabold text-brand-danger">₹{roll.price}</p>
 
                 <button

@@ -79,7 +79,7 @@ const MenuProductCard = ({ product, quantity, onIncrease, onDecrease, onAdd, }) 
             </div>
 
             <div className="p-2 sm:p-2.5">
-                <h3 className="truncate text-[13px] font-bold leading-tight text-brand-text-dark sm:text-[14px]">{product.name}</h3>
+                <h3 className="text-[13px] font-bold leading-tight text-brand-text-dark sm:text-[14px]">{product.name}</h3>
                 <p className="mt-1.5 text-sm font-extrabold leading-none text-brand-danger sm:text-[18px]">₹{product.price}</p>
                 <div className="mt-2 flex h-6 items-center justify-center rounded-md border border-brand-border-light bg-white sm:h-8">
                     <button
