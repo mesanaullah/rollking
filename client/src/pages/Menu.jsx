@@ -39,59 +39,137 @@ function groupProducts(products) {
     return Object.values(groups);
 }
 
-const MenuProductCard = ({ product, quantity, onIncrease, onDecrease, onAdd, }) => (
-    <article className="group overflow-hidden rounded-xl border border-brand-border-light bg-brand-surface transition-all duration-300 hover:-translate-y-1 hover:border-brand-primary/40">
-        <div className="aspect-[1.55/1] overflow-hidden bg-brand-dark">
-            {product.image ? (
-                <img
-                    src={product.image}
-                    alt={product.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-            ) : (
-                <div className="flex h-full items-center justify-center text-5xl">
-                    🍽️
-                </div>
-            )}
-        </div>
+// const MenuProductCard = ({ product, quantity, onIncrease, onDecrease, onAdd, }) => (
+//     <article className="group overflow-hidden rounded-xl border border-brand-border-light bg-brand-surface transition-all duration-300 hover:-translate-y-1 hover:border-brand-primary/40">
+//         <div className="aspect-[1.55/1] overflow-hidden bg-brand-dark">
+//             {product.image ? (
+//                 <img
+//                     src={product.image}
+//                     alt={product.name}
+//                     loading="lazy"
+//                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+//                 />
+//             ) : (
+//                 <div className="flex h-full items-center justify-center text-5xl">
+//                     🍽️
+//                 </div>
+//             )}
+//         </div>
 
-        <div className="p-2 sm:p-2.5">
-            <h3 className="truncate text-[13px] sm:text-[14px] font-bold leading-tight text-brand-text-dark">{product.name}</h3>
-            <p className="mt-1.5 text-sm sm:text-[18px] font-extrabold leading-none text-brand-danger">₹{product.price}</p>
+//         <div className="p-2 sm:p-2.5">
+//             <h3 className="truncate text-[13px] sm:text-[14px] font-bold leading-tight text-brand-text-dark">{product.name}</h3>
+//             <p className="mt-1.5 text-sm sm:text-[18px] font-extrabold leading-none text-brand-danger">₹{product.price}</p>
 
-            <div className="mt-2 flex h-6 items-center justify-center rounded-md border border-brand-border-light bg-white sm:h-8">
-                <button
-                    type="button"
-                    onClick={onDecrease}
-                    disabled={quantity === 0}
-                    className="flex h-full w-1/3 items-center justify-center text-brand-dark disabled:opacity-50 cursor-pointer"
-                >
-                    <Minus size={14} />
-                </button>
+//             <div className="mt-2 flex h-6 items-center justify-center rounded-md border border-brand-border-light bg-white sm:h-8">
+//                 <button
+//                     type="button"
+//                     onClick={onDecrease}
+//                     disabled={quantity === 0}
+//                     className="flex h-full w-1/3 items-center justify-center text-brand-dark disabled:opacity-50 cursor-pointer"
+//                 >
+//                     <Minus size={14} />
+//                 </button>
 
-                <span className="flex h-full w-1/3 items-center justify-center border-x border-brand-border-light text-xs font-bold sm:text-sm text-brand-dark">{quantity}</span>
+//                 <span className="flex h-full w-1/3 items-center justify-center border-x border-brand-border-light text-xs font-bold sm:text-sm text-brand-dark">{quantity}</span>
 
-                <button
-                    type="button"
-                    onClick={onIncrease}
-                    className="flex h-full w-1/3 items-center justify-center text-brand-dark cursor-pointer"
-                >
-                    <Plus size={14} />
-                </button>
+//                 <button
+//                     type="button"
+//                     onClick={onIncrease}
+//                     className="flex h-full w-1/3 items-center justify-center text-brand-dark cursor-pointer"
+//                 >
+//                     <Plus size={14} />
+//                 </button>
+//             </div>
+
+//             <button
+//                 type="button"
+//                 onClick={onAdd}
+//                 className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md bg-brand-primary px-2 py-2 text-xs font-semibold text-black hover:bg-brand-primary-hover sm:text-sm cursor-pointer"
+//             >
+//                 <ShoppingCart size={16} />
+//                 Add to Cart
+//             </button>
+//         </div>
+//     </article>
+// );
+
+const MenuProductCard = ({ product, quantity, onIncrease, onDecrease, onAdd, }) => {
+    const [isAdded, setIsAdded] = useState(false);
+
+    const handleAdd = () => {
+        onAdd();
+
+        setIsAdded(true);
+
+        window.setTimeout(() => {
+            setIsAdded(false);
+        }, 700);
+    };
+
+    return (
+        <article className={`group overflow-hidden rounded-xl border bg-brand-surface transition-all duration-300 ${isAdded
+            ? "border-brand-primary shadow-[0_0_0_3px_rgba(255,193,7,0.18),0_8px_24px_rgba(0,0,0,0.12)] scale-[1.015]"
+            : "border-brand-border-light hover:-translate-y-1 hover:border-brand-primary/40"
+            }`
+        }
+        >
+            <div className="aspect-[1.55/1] overflow-hidden bg-brand-dark">
+                {product.image ? (
+                    <img
+                        src={product.image}
+                        alt={product.name}
+                        loading="lazy"
+                        className={`h-full w-full object-cover transition-transform duration-500 ${isAdded
+                            ? "scale-105"
+                            : "group-hover:scale-105"
+                            }`
+                        }
+                    />
+                ) : (
+                    <div className="flex h-full items-center justify-center text-5xl">🍽️ </div>
+                )}
             </div>
 
-            <button
-                type="button"
-                onClick={onAdd}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md bg-brand-primary px-2 py-2 text-xs font-semibold text-black hover:bg-brand-primary-hover sm:text-sm cursor-pointer"
-            >
-                <ShoppingCart size={16} />
-                Add to Cart
-            </button>
-        </div>
-    </article>
-);
+            <div className="p-2 sm:p-2.5">
+                <h3 className="truncate text-[13px] font-bold leading-tight text-brand-text-dark sm:text-[14px]">{product.name}</h3>
+                <p className="mt-1.5 text-sm font-extrabold leading-none text-brand-danger sm:text-[18px]">₹{product.price}</p>
+                <div className="mt-2 flex h-6 items-center justify-center rounded-md border border-brand-border-light bg-white sm:h-8">
+                    <button
+                        type="button"
+                        onClick={onDecrease}
+                        disabled={quantity === 0}
+                        className="flex h-full w-1/3 cursor-pointer items-center justify-center text-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <Minus size={14} />
+                    </button>
+
+                    <span className="flex h-full w-1/3 items-center justify-center border-x border-brand-border-light text-xs font-bold text-brand-dark sm:text-sm">{quantity}</span>
+
+                    <button
+                        type="button"
+                        onClick={onIncrease}
+                        className="flex h-full w-1/3 cursor-pointer items-center justify-center text-brand-dark"
+                    >
+                        <Plus size={14} />
+                    </button>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={handleAdd}
+                    className={`mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${isAdded
+                        ? "bg-brand-success text-white scale-[0.98]"
+                        : "bg-brand-primary text-black hover:bg-brand-primary-hover"
+                        }`
+                    }
+                >
+                    <ShoppingCart size={16} className={`transition-transform duration-300 ${isAdded ? "scale-125" : ""}`} />
+                    <span> {isAdded ? "Added ✓" : "Add to Cart"}</span>
+                </button>
+            </div>
+        </article>
+    );
+};
 
 const Menu = () => {
     const { items, addItem, increment, decrement, itemsCount } = useCart();
@@ -280,7 +358,7 @@ const Menu = () => {
             {itemsCount > 0 && (
                 <Link
                     to="/cart"
-                    className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-brand-primary px-4 py-3 font-bold text-black shadow-xl cursor-pointer"
+                    className="hidden sm:flex fixed bottom-5 right-5 z-40 items-center gap-2 rounded-full bg-brand-primary px-4 py-3 font-bold text-black shadow-xl cursor-pointer"
                 >
                     <ShoppingCart size={24} />
                     <span className="hidden sm:block">View Cart ({itemsCount})</span>

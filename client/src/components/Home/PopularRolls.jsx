@@ -19,7 +19,6 @@ const PopularRolls = () => {
             <div className="rk-container">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"><div>
                     <div className="flex items-center gap-2">
-                        <Crown size={24} className="fill-brand-primary text-brand-primary" />
                         <h2 className="text-center font-serif text-3xl font-black leading-none tracking-tight text-brand-text-dark sm:text-left md:text-4xl">Our Popular Rolls</h2>
                     </div>
                     <p className="mt-1 text-center text-sm font-medium text-brand-text-dark/80 sm:text-left sm:text-base">Customer Favorites, Always a Great Choice!</p>
