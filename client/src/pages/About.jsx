@@ -95,7 +95,7 @@ const About = () => {
                     <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-10 xl:gap-14">
                         <div className="relative overflow-hidden rounded-xl border border-brand-border-light">
                             <img
-                                src="/about/our-story.jpg"
+                                src="https://res.cloudinary.com/lyyvf2pr/image/upload/v1790345874/rollking_story.jpg"
                                 alt="Roll King restaurant"
                                 className="aspect-1.25/1 w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
                             />
@@ -209,7 +209,7 @@ const About = () => {
 
                         <div className="relative min-h-70 overflow-hidden sm:min-h-90">
                             <img
-                                src="/about/about-food.jpg"
+                                src="https://res.cloudinary.com/lyyvf2pr/image/upload/v1790345724/rollking_about_vision.jpg"
                                 alt="Roll King biryani"
                                 className="absolute inset-0 h-full w-full object-cover"
                             />

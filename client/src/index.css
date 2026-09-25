@@ -545,3 +545,29 @@
     box-shadow: 0 12px 35px rgba(250, 204, 21, 0.2);
   }
 }
+
+
+@keyframes rk-ticker-scroll {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.rk-ticker-track {
+  animation: rk-ticker-scroll 24s linear infinite;
+  will-change: transform;
+}
+
+.rk-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-ticker-track {
+    animation: none;
+  }
+}

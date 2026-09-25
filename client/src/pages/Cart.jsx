@@ -228,9 +228,9 @@ const Row = ({ label, value, green, big }) => (
 
 const Hero = () => (
     <section className="relative min-h-100 overflow-hidden bg-brand-dark sm:min-h-115">
-        <div className="absolute inset-0 bg-[url('/cart/cart-hero.jpg')] bg-cover bg-center" />
-        <div className="absolute inset-0 bg-black/65" />
-        <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/60 to-black/20" />
+        <div className="absolute inset-0 bg-[url('https://res.cloudinary.com/lyyvf2pr/image/upload/v1790345655/rollking_cart_hero.jpg')] bg-cover bg-center" />
+        <div className="absolute inset-0 bg-black/15" />
+        <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/60 to-black/10" />
 
         <div className="rk-container relative flex min-h-100 items-center sm:min-h-115">
             <div>

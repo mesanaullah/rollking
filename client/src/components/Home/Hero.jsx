@@ -47,15 +47,8 @@ const Hero = () => {
             />
 
             {/* MAIN HERO */}
-            <div className="mx-auto grid min-h-[calc(100svh-76px)] max-w-7xl grid-cols-1 items-center px-6 py-6 sm:py-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-10 xl:min-h-150">
+            <div className="mx-auto grid min-h-100 max-w-7xl grid-cols-1 items-center px-6 py-6 sm:py-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-10 xl:min-h-150">
                 <div className="relative z-10 max-w-162.5 text-center lg:text-left">
-
-                    <div className="flex items-center justify-center gap-2 lg:justify-start">
-                        <span className="h-0.75 w-10 rounded-full bg-brand-primary sm:w-14" />
-                        <Crown size={24} strokeWidth={2} className="fill-brand-primary text-brand-primary" />
-                        <span className="h-0.75 w-10 rounded-full bg-brand-primary sm:w-14" />
-                    </div>
-
                     <h1 className="font-black uppercase leading-[0.85] tracking-[-0.045em]">
                         <span className="block font-serif text-[clamp(3.8rem,10vw,7.8rem)] text-white drop-shadow-[0_4px_15px_rgba(0,0,0,0.4)]">Roll</span>
                         <span className="relative inline-block font-serif text-[clamp(3.8rem,10vw,7.8rem)] text-brand-primary drop-shadow-[0_4px_15px_rgba(0,0,0,0.35)]">King</span>
@@ -107,7 +100,7 @@ const Hero = () => {
                 </div>
 
                 {/* RIGHT FOOD IMAGE */}
-                <div className="relative mt-12 flex min-h-75 items-center justify-center lg:mt-0 lg:min-h-125">
+                {/* <div className="relative mt-12 flex min-h-75 items-center justify-center lg:mt-0 lg:min-h-125">
                    
                     <div className="absolute right-[5%] top-[20%] h-65 w-65 rounded-full bg-[#f97316]/20 blur-[80px] sm:h-95 sm:w-95" />
                     <div className="absolute left-[2%] top-[14%] z-20 hidden -rotate-12 sm:block">
@@ -115,19 +108,16 @@ const Hero = () => {
                         <span className="ml-2 text-white">↓</span>
                     </div>
 
-                   {/* JUICY LABEL */}
                     <div className="absolute left-[27%] top-[3%] z-20 hidden rotate-[-5deg] sm:block">
                         <span className="font-serif text-[18px] italic text-white sm:text-[22px]">Juicy</span>
                         <div className="ml-5 h-8 w-px rotate-25 bg-white" />
                     </div>
 
-                     {/* TASTY LABEL */}
                     <div className="absolute right-[6%] top-[11%] z-20 hidden rotate-[7deg] sm:block">
                         <span className="font-serif text-[18px] italic text-white sm:text-[22px]">Tasty</span>
                         <span className="ml-2 text-white">↓</span>
                     </div>
 
-                    {/* FOOD IMAGE */}
                     <div className="relative z-10 w-full max-w-180">
                         <img
                             src=""
@@ -136,13 +126,12 @@ const Hero = () => {
                         />
                     </div>
 
-                    {/* BOTTOM SLOGAN */}
                     <div className="absolute bottom-[12%] left-[5%] z-20 hidden rotate-[-7deg] sm:block">
                         <p className="font-serif text-[20px] font-semibold italic leading-tight text-brand-primary sm:text-[25px]">Good Food</p>
                         <p className="ml-5 font-serif text-[20px] font-semibold italic leading-tight text-white sm:text-[25px]">Good Mood</p>
                         <Crown size={25} className="absolute -right-8 bottom-0 fill-brand-primary text-brand-primary"/>
                     </div>
-                </div>
+                </div> */}
             </div>
 
              {/* MOBILE BOTTOM ACCENT */}

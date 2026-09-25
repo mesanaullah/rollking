@@ -27,7 +27,7 @@ const Navbar = ({
     ];
 
     const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-        "Hello, I want to know about Roll King."
+        "Hey, I'm hungry - let's order!"
     )}`;
 
     useEffect(() => {

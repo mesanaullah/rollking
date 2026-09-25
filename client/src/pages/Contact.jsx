@@ -42,11 +42,7 @@ const Contact = () => {
     });
 
     const [submitted, setSubmitted] = useState(false);
-    const [
-        formspreeState,
-        formspreeSubmit,
-        resetFormspree,
-    ] = useForm("mjykoqwa");
+    const [formspreeState, formspreeSubmit, resetFormspree,] = useForm("mwlpnnnz");
 
     useEffect(() => {
         if (formspreeState.succeeded) {
@@ -67,7 +63,7 @@ const Contact = () => {
         "Teliyahat",
         "Kusmi",
         "Paharpur",
-        "Phensa",
+        "Phensaha",
         "Pahalam",
         "Bhagwanpur",
         "Bhatoni",
@@ -77,7 +73,7 @@ const Contact = () => {
         "Lachminya",
         "Madhuban",
         "Maharas",
-        "Miya Chowk",
+        "Miya Chak",
         "Mobarakpur",
         "Samastipur",
     ];
@@ -343,7 +339,7 @@ const Contact = () => {
                                     </div>
 
                                     <div>
-                                        <h3 className="text-sm sm:text-base font-bold text-brand-text-dark">Call / WhatsApp</h3>
+                                        <h3 className="text-sm font-bold text-brand-text-dark">Call / WhatsApp</h3>
                                         <p className="mt-0.5 text-sm font-medium text-brand-text-dark">
                                             +91 6205 381 993
                                         </p>
@@ -361,7 +357,7 @@ const Contact = () => {
                                     </div>
 
                                     <div>
-                                        <h3 className="text-sm font-bold text-brand-text-dark sm:text-base">Order on WhatsApp</h3>
+                                        <h3 className="text-sm font-bold text-brand-text-dark ">Order on WhatsApp</h3>
                                         <p className="mt-0.5 text-sm font-medium text-brand-text-dark">+91 6205 381 993</p>
 
                                         <p className="text-xs text-brand-text-dark/60 sm:text-sm">
@@ -377,8 +373,8 @@ const Contact = () => {
                                     </div>
 
                                     <div>
-                                        <h3 className="text-sm font-bold text-brand-text-dark sm:text-base">Email Us</h3>
-                                        <p className="mt-0.5 font-medium text-sm text-brand-text-dark sm:text-lg">rollking.in@gmail.com</p>
+                                        <h3 className="text-sm font-bold text-brand-text-dark">Email Us</h3>
+                                        <p className="mt-0.5 font-medium text-sm text-brand-text-dark">orders@rollking.in</p>
                                         <p className="text-xs text-brand-text-dark/70 sm:text-sm">
                                             We usually reply within 24 hours
                                         </p>
@@ -392,7 +388,7 @@ const Contact = () => {
                                     </div>
 
                                     <div>
-                                        <h3 className="text-sm font-bold text-brand-text-dark sm:text-base">Visit Us</h3>
+                                        <h3 className="text-sm font-bold text-brand-text-dark">Visit Us</h3>
                                         <p className="mt-0.5 text-sm font-medium text-brand-text-dark">
                                             Simri Bakhtiyarpur, Saharsa (Bihar)
                                         </p>
@@ -410,9 +406,9 @@ const Contact = () => {
                                     </div>
 
                                     <div>
-                                        <h3 className="text-sm font-bold text-brand-text-dark sm:text-base">Working Hours</h3>
+                                        <h3 className="text-sm font-bold text-brand-text-dark">Working Hours</h3>
                                         <p className="mt-0.5 text-sm font-medium text-brand-text-dark">Monday - Sunday</p>
-                                        <p className="text-sm text-brand-text-dark/90">10:00 AM - 11:00 PM</p>
+                                        <p className="text-sm text-brand-text-dark/90">02:00 PM - 10:00 PM</p>
                                     </div>
                                 </div>
                             </div>
@@ -457,48 +453,26 @@ const Contact = () => {
 
                             {/* Map */}
                             <div className="relative min-h-70 overflow-hidden rounded-xl bg-[#eee9dc] sm:min-h-85">
-                                <img
-                                    src="/contact/delivery-map.jpg"
-                                    alt="Roll King delivery areas map"
-                                    className="absolute inset-0 h-full w-full object-cover"
+                                <iframe
+                                    title="Roll King delivery location - Simri Bakhtiyarpur"
+                                    src="https://www.google.com/maps?q=Simri%20Bakhtiyarpur%2C%20Saharsa%2C%20Bihar&z=14&output=embed"
+                                    className="absolute inset-0 h-full w-full border-0"
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
                                 />
-                                <div className="absolute inset-0 bg-brand-primary/5" />
 
+                                {/* Optional brand overlay */}
+                                <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-black/5" />
 
-                                {/* Center marker */}
-                                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                                    <MapPin size={46} fill="#ef2b2d" strokeWidth={1.5} className="mx-auto text-brand-danger drop-shadow-md" />
+                                {/* Location label */}
+                                <div className="absolute left-3 top-3 rounded-lg bg-white/95 px-3 py-2 shadow-md backdrop-blur-sm sm:left-4 sm:top-4">
+                                    <p className="text-xs font-black text-brand-text-dark sm:text-sm">
+                                        Roll King
+                                    </p>
 
-                                    <div className="mt-1 rounded-md bg-white/90 px-3 py-1">
-                                        <p className="text-xs font-black text-brand-text-dark sm:text-sm">
-                                            Simri Bakhtiyarpur
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Area markers */}
-                                <div className="absolute left-[18%] top-[28%] flex flex-col items-center">
-                                    <MapPin size={24} className="text-brand-primary-dark" />
-                                    <span className="rounded bg-white/90 px-2 py-0.5 text-[10px] font-bold">Kusmi</span>
-                                </div>
-
-                                <div className="absolute right-[18%] top-[30%] flex flex-col items-center">
-                                    <MapPin size={24} className="text-brand-primary-dark" />
-                                    <span className="rounded bg-white/90 px-2 py-0.5 text-[10px] font-bold">Sarbela</span>
-                                </div>
-
-                                <div className="absolute bottom-[22%] left-[18%] flex flex-col items-center">
-                                    <MapPin size={24} className="text-brand-primary-dark" />
-                                    <span className="rounded bg-white/90 px-2 py-0.5 text-[10px] font-bold">
-                                        Phensa
-                                    </span>
-                                </div>
-
-                                <div className="absolute bottom-[18%] right-[18%] flex flex-col items-center">
-                                    <MapPin size={24} className="text-brand-primary-dark" />
-                                    <span className="rounded bg-white/90 px-2 py-0.5 text-[10px] font-bold">
-                                        Paharpur
-                                    </span>
+                                    <p className="mt-0.5 text-[10px] font-medium text-brand-text-dark/65 sm:text-xs">
+                                        Simri Bakhtiyarpur
+                                    </p>
                                 </div>
                             </div>
                         </div>
