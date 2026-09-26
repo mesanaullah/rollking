@@ -1,6 +1,19 @@
 import React, { useEffect, useState } from "react";
-import { ChevronRight, Eye, ExternalLink, MapPin, X } from "lucide-react";
+import { ChevronRight, Eye, ExternalLink, MapPin, Trash2, ChevronLeft, X } from "lucide-react";
 import { adminApi } from "../lib";
+import Swal from "sweetalert2";
+
+
+const getLocalDate = () => {
+    const date = new Date();
+
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+};
+
 
 const statuses = [
     "placed",
@@ -127,12 +140,58 @@ export default function Orders() {
     const [orders, setOrders] = useState([]);
     const [selected, setSelected] = useState(null);
     const [error, setError] = useState("");
+    const [selectedDate, setSelectedDate] = useState(getLocalDate);
+    const [loading, setLoading] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
-    const load = () => adminApi.orders.list().then((x) => setOrders(x.orders));
+    const load = async (date = selectedDate) => {
+        setLoading(true);
+        setError("");
+
+        try {
+            const x = await adminApi.orders.list(1, date);
+            setOrders(x.orders || []);
+
+        } catch (e) {
+            setError(e.message);
+            setOrders([]);
+
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        load().catch((e) => setError(e.message));
-    }, []);
+        load(selectedDate);
+    }, [selectedDate]);
+
+    const goToday = () => {
+        setSelectedDate(getLocalDate());
+    };
+
+    const changeDate = (days) => {
+        const [year, month, day] = selectedDate.split("-").map(Number);
+        const date = new Date(year, month - 1, day);
+        date.setDate(date.getDate() + days);
+
+        const nextDate = [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, "0"),
+            String(date.getDate()).padStart(2, "0"),
+        ].join("-");
+
+        setSelectedDate(nextDate);
+    };
+
+
+    const formattedDate = new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    const isToday = selectedDate === new Date().toISOString().slice(0, 10);
 
     const open = async (id) => {
         try {
@@ -147,10 +206,66 @@ export default function Orders() {
     const update = async (status) => {
         try {
             const x = await adminApi.orders.status(selected.order_id, status);
-            setSelected({ ...selected, ...x.order });
+            setSelected({
+                ...selected,
+                ...x.order
+            });
             await load();
+
         } catch (e) {
             setError(e.message);
+        }
+    };
+
+    const removeOrder = async (orderId, closeDetails = false) => {
+        if (!orderId || deleting) return;
+
+        const result = await Swal.fire({
+            icon: "warning",
+            title: "Delete Order?",
+            html: `Are you sure you want to delete <strong>#${orderId}</strong>?<br><span style="font-size:13px;color:#666;">This action cannot be undone.</span>`,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Delete",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            focusCancel: true,
+            confirmButtonColor: "#dc2626",
+            cancelButtonColor: "#6b7280",
+            allowOutsideClick: false,
+            allowEscapeKey: true,
+        });
+
+        if (!result.isConfirmed) return;
+
+        try {
+            setDeleting(true);
+            setError("");
+
+            await adminApi.orders.remove(orderId);
+            if (closeDetails) {
+                setSelected(null);
+            }
+
+            await load(selectedDate);
+            await Swal.fire({
+                icon: "success",
+                title: "Order Deleted",
+                text: `Order #${orderId} has been deleted successfully.`,
+                confirmButtonText: "OK",
+                confirmButtonColor: "#facc15",
+            });
+        } catch (e) {
+            setError(e.message);
+
+            await Swal.fire({
+                icon: "error",
+                title: "Delete Failed",
+                text: e.message || "Unable to delete the order.",
+                confirmButtonText: "OK",
+                confirmButtonColor: "#dc2626",
+            });
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -183,17 +298,54 @@ export default function Orders() {
             )}
 
             {/* EMPTY STATE */}
-            {orders.length === 0 && !error && (
+            {orders.length === 0 && !error && !loading && (
                 <div className="rk-card-light grid place-items-center px-6 py-20 text-center">
                     <div className="grid h-16 w-16 place-items-center rounded-2xl bg-brand-primary/15 text-3xl">📦</div>
-                    <p className="mt-5 text-lg font-black text-brand-text-dark">
-                        No orders yet
-                    </p>
+                    <p className="mt-5 text-lg font-black text-brand-text-dark">No orders for this day</p>
                     <p className="mt-1 text-sm text-brand-text-dark/60">
-                        New customer orders will appear here in real time.
+                        No customer orders were placed on {formattedDate}.
                     </p>
                 </div>
             )}
+
+            {/* Filter */}
+            <div className="flex flex-col gap-3 rounded-xl border border-brand-border-light bg-brand-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-text-dark/60">Orders For</p>
+                    <p className="mt-1 text-sm font-bold text-brand-text-dark sm:text-base">{formattedDate}</p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => changeDate(-1)}
+                        disabled={loading}
+                        aria-label="Previous day"
+                        className="grid h-9 w-9 place-items-center rounded-md border border-brand-border-light bg-brand-surface text-brand-text-dark transition-colors hover:border-brand-primary hover:text-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <ChevronLeft size={17} />
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={goToday}
+                        disabled={isToday || loading}
+                        className="rounded-md border border-brand-border-light bg-brand-surface px-4 py-2 text-xs font-bold uppercase tracking-wider text-brand-text-dark transition-colors hover:border-brand-primary hover:text-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Today
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => changeDate(1)}
+                        disabled={isToday || loading}
+                        aria-label="Next day"
+                        className="grid h-9 w-9 place-items-center rounded-md border border-brand-border-light bg-brand-surface text-brand-text-dark transition-colors hover:border-brand-primary hover:text-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <ChevronRight size={17} />
+                    </button>
+                </div>
+            </div>
 
             {/* ORDERS PANEL */}
             {orders.length > 0 && (
@@ -232,13 +384,29 @@ export default function Orders() {
                                             <Status status={o.status} />
                                         </td>
                                         <td className="px-5 py-3 border border-brand-border-light">
-                                            <button
-                                                onClick={() => open(o.order_id)}
-                                                aria-label="View order"
-                                                className="grid h-10 w-10 place-items-center rounded-md border border-brand-border-light bg-brand-surface text-brand-text-dark/80 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary hover:text-brand-primary-dark"
-                                            >
-                                                <Eye size={16} />
-                                            </button>
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={() => open(o.order_id)}
+                                                    aria-label="View order"
+                                                    className="grid h-10 w-10 place-items-center rounded-md border border-brand-border-light bg-brand-surface text-brand-text-dark/80 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary hover:text-brand-primary-dark cursor-pointer"
+                                                >
+                                                    <Eye size={16} />
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={(event) => {
+                                                        event.stopPropagation();
+                                                        removeOrder(o.order_id);
+                                                    }}
+                                                    disabled={deleting}
+                                                    aria-label={`Delete order ${o.order_id}`}
+                                                    className="grid h-10 w-10 place-items-center rounded-md border border-brand-danger/20 bg-brand-surface text-brand-danger transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-danger hover:bg-brand-danger/10 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                                                >
+                                                    <Trash2 size={16} />
+                                                </button>
+
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
@@ -282,23 +450,30 @@ export default function Orders() {
                         {/* Modal header */}
                         <div className="flex items-start justify-between gap-3">
                             <div>
-                                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-brand-text-dark">
-                                    Order Details
-                                </p>
-                                <h2 className="mt-1 text-xl font-bold tracking-tight text-brand-text-dark">
-                                    #{selected.order_id}
-                                </h2>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-brand-text-dark"> Order Details</p>
+                                <h2 className="mt-1 text-sm sm:text-xl font-bold tracking-tight text-brand-text-dark">#{selected.order_id}</h2>
                                 <p className="mt-1 text-xs text-brand-text-dark font-medium">
                                     {new Date(selected.placed_at).toLocaleString("en-IN")}
                                 </p>
                             </div>
 
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2">
                                 <Status status={selected.status} />
+
+                                <button
+                                    type="button"
+                                    onClick={() => removeOrder(selected.order_id, true)}
+                                    disabled={deleting}
+                                    aria-label={`Delete order ${selected.order_id}`}
+                                    className="grid h-8 w-8 place-items-center rounded-md border border-brand-danger/30 text-brand-danger transition-colors hover:bg-brand-danger/10 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                                >
+                                    <Trash2 size={16} />
+                                </button>
+
                                 <button
                                     onClick={() => setSelected(null)}
                                     aria-label="Close"
-                                    className="grid h-8 w-8 place-items-center rounded-md cursor-pointer border border-brand-border-light text-brand-text-dark/70 transition-colors hover:border-brand-danger/50 hover:text-brand-danger"
+                                    className="grid h-8 w-8 place-items-center rounded-md border border-brand-border-light text-brand-text-dark/70 transition-colors hover:border-brand-danger/50 hover:text-brand-danger cursor-pointer"
                                 >
                                     <X size={18} />
                                 </button>
@@ -373,9 +548,7 @@ export default function Orders() {
 
                         {/* Items */}
                         <div className="mt-7">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-text-dark/90">
-                                Items
-                            </p>
+                            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-text-dark/90">Items</p>
                             <div className="mt-3 divide-y divide-brand-border-light/70 overflow-hidden rounded-xl border border-brand-border-light">
                                 {(selected.items || []).map((item) => (
                                     <div

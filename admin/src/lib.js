@@ -54,10 +54,11 @@ export const adminApi = {
     },
 
     orders: {
-        list: (page = 1) => request(`/orders/admin?page=${page}&limit=50`),
+        list: (page = 1, date = "") => request(`/orders/admin?page=${page}&limit=50${date ? `&date=${encodeURIComponent(date)}` : ""}`),
         latest: () => request(`/orders/admin?page=1&limit=10`),
         detail: (id) => request(`/orders/admin/${id}`),
         status: (id, status, note = "") => request(`/orders/admin/${id}/status`, { method: "PATCH", body: JSON.stringify({ status, note }) }),
+        remove: (id) => request(`/orders/admin/${id}`, { method: "DELETE" }),
         stats: (month) => request(`/orders/admin/stats?month=${month}`)
     },
 

@@ -113,7 +113,8 @@ router.post("/", async (req, res, next) => {
         let inserted = null;
 
         for (let attempt = 0; attempt < 5; attempt += 1) {
-            const { data, error } = await supabase.from("orders").insert({ order_id: orderId, customer_name: built.parsed.customer.fullName.trim(),
+            const { data, error } = await supabase.from("orders").insert({
+                order_id: orderId, customer_name: built.parsed.customer.fullName.trim(),
                 phone: built.phone,
                 locality: built.parsed.customer.locality.trim(),
                 address: built.parsed.customer.address?.trim() || null,
@@ -129,7 +130,8 @@ router.post("/", async (req, res, next) => {
                 discount: built.discount,
                 total: built.total,
                 customer_cost: built.customerCost,
-                profit: built.profit }).select("*").single();
+                profit: built.profit
+            }).select("*").single();
 
             if (!error) {
                 inserted = data; break;
@@ -267,22 +269,45 @@ router.get("/admin", requireAdmin, async (req, res, next) => {
     try {
         const page = Math.max(1, Number(req.query.page || 1));
         const limit = Math.min(100, Math.max(1, Number(req.query.limit || 25)));
+        const date = String(req.query.date || "").trim();
+
         const from = (page - 1) * limit;
         const to = from + limit - 1;
 
-        const { data, error, count } = await supabase.from("orders").select("*", { count: "exact" }).order("placed_at", { ascending: false }).range(from, to);
+        let query = supabase
+            .from("orders")
+            .select("*", { count: "exact" })
+            .order("placed_at", { ascending: false });
+
+        if (date) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                return res.status(400).json({
+                    message: "Valid date is required in YYYY-MM-DD format.",
+                });
+            }
+
+            const start = new Date(`${date}T00:00:00+05:30`);
+            const end = new Date(start);
+            end.setUTCDate(end.getUTCDate() + 1);
+            query = query.gte("placed_at", start.toISOString()).lt("placed_at", end.toISOString());
+        }
+
+        const { data, error, count } = await query.range(from, to);
+
         if (error) throw error;
         res.json({
             orders: data || [],
             page,
             limit,
-            total: count || 0
+            total: count || 0,
+            date: date || null,
         });
 
     } catch (err) {
         next(err);
     }
 });
+
 
 router.get("/admin/stats", requireAdmin, async (req, res, next) => {
     try {
@@ -299,10 +324,7 @@ router.get("/admin/stats", requireAdmin, async (req, res, next) => {
             Date.UTC(year, monthNumber - 1, 1)
         ).toISOString();
 
-        const end = new Date(
-            Date.UTC(year, monthNumber, 1)
-        ).toISOString();
-
+        const end = new Date(Date.UTC(year, monthNumber, 1)).toISOString();
         const { data: orders, error } = await supabase
             .from("orders")
             .select("status,total,customer_cost,profit,placed_at")
@@ -324,16 +346,13 @@ router.get("/admin/stats", requireAdmin, async (req, res, next) => {
             cost: roundMoney(validOrders.reduce((sum, order) => sum + Number(order.customer_cost || 0), 0)),
             profit: roundMoney(validOrders.reduce((sum, order) => sum + Number(order.profit || 0), 0)),
 
-            cancelledOrders: rows.filter(
-                (order) => order.status === "cancelled"
-            ).length,
-
+            cancelledOrders: rows.filter((order) => order.status === "cancelled").length,
             statusCounts: rows.reduce((acc, order) => {
                 const status = order.status || "placed";
 
                 acc[status] = (acc[status] || 0) + 1;
-
                 return acc;
+
             }, {}),
         };
 
@@ -367,6 +386,7 @@ router.get("/admin/:orderId", requireAdmin, async (req, res, next) => {
                 history: history || []
             }
         });
+
     } catch (err) {
         next(err);
     }
@@ -402,6 +422,55 @@ router.patch("/admin/:orderId/status", requireAdmin, async (req, res, next) => {
 
         res.json({
             order: data
+        });
+
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Delete orders
+router.delete("/admin/:id", requireAdmin, async (req, res, next) => {
+    try {
+        const orderId = String(req.params.id || "").trim();
+
+        if (!orderId) {
+            return res.status(400).json({
+                message: "Order ID is required."
+            });
+        }
+
+        const { data: existingOrder, error: findError } = await supabase
+            .from("orders")
+            .select("id,order_id")
+            .eq("order_id", orderId)
+            .maybeSingle();
+
+        if (findError) throw findError;
+
+        if (!existingOrder) {
+            return res.status(404).json({
+                message: "Order not found."
+            });
+        }
+
+        const { error: deleteItemsError } = await supabase
+            .from("order_items")
+            .delete()
+            .eq("order_id", existingOrder.id);
+
+        if (deleteItemsError) throw deleteItemsError;
+
+        const { error: deleteOrderError } = await supabase
+            .from("orders")
+            .delete()
+            .eq("id", existingOrder.id);
+
+        if (deleteOrderError) throw deleteOrderError;
+
+        return res.json({
+            message: "Order deleted successfully.",
+            orderId: existingOrder.order_id
         });
 
     } catch (err) {
