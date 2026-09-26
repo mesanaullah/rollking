@@ -40,7 +40,7 @@ const Hero = () => {
             <div
                 className="pointer-events-none absolute inset-0 -z-10 opacity-100"
                 style={{
-                    backgroundImage: "linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 45%, rgba(0,0,0,0.25) 100%), url('https://res.cloudinary.com/lyyvf2pr/image/upload/v1790329718/rollking_hero.jpg')",
+                    backgroundImage: "linear-gradient(90deg, rgba(0,0,0,0.95) 10%, rgba(0,0,0,0.75) 45%, rgba(0,0,0,0.25) 100%), url('https://res.cloudinary.com/lyyvf2pr/image/upload/v1790329718/rollking_hero.jpg')",
                     backgroundPosition: "center",
                     backgroundSize: "cover",
                 }}
@@ -65,7 +65,7 @@ const Hero = () => {
                     </div>
 
                     {/* FEATURES */}
-                    <div className="mx-auto mt-4 grid max-w-sm grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:mx-0 lg:mt-6">
+                    <div className="mx-auto mt-4 max-w-sm flex items-center justify-center sm:grid grid-cols-4 gap-x-4 gap-y-6 lg:mx-0 lg:mt-6">
                         {features.map((feature) => {
                             const Icon = feature.icon;
 
@@ -99,39 +99,6 @@ const Hero = () => {
                     </div>
                 </div>
 
-                {/* RIGHT FOOD IMAGE */}
-                {/* <div className="relative mt-12 flex min-h-75 items-center justify-center lg:mt-0 lg:min-h-125">
-                   
-                    <div className="absolute right-[5%] top-[20%] h-65 w-65 rounded-full bg-[#f97316]/20 blur-[80px] sm:h-95 sm:w-95" />
-                    <div className="absolute left-[2%] top-[14%] z-20 hidden -rotate-12 sm:block">
-                        <span className="font-serif text-[18px] italic text-white sm:text-[22px]">Spicy</span>
-                        <span className="ml-2 text-white">↓</span>
-                    </div>
-
-                    <div className="absolute left-[27%] top-[3%] z-20 hidden rotate-[-5deg] sm:block">
-                        <span className="font-serif text-[18px] italic text-white sm:text-[22px]">Juicy</span>
-                        <div className="ml-5 h-8 w-px rotate-25 bg-white" />
-                    </div>
-
-                    <div className="absolute right-[6%] top-[11%] z-20 hidden rotate-[7deg] sm:block">
-                        <span className="font-serif text-[18px] italic text-white sm:text-[22px]">Tasty</span>
-                        <span className="ml-2 text-white">↓</span>
-                    </div>
-
-                    <div className="relative z-10 w-full max-w-180">
-                        <img
-                            src=""
-                            alt="Delicious Roll King chicken rolls"
-                            className="w-full object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.65)] transition-transform duration-700 hover:scale-[1.025]"
-                        />
-                    </div>
-
-                    <div className="absolute bottom-[12%] left-[5%] z-20 hidden rotate-[-7deg] sm:block">
-                        <p className="font-serif text-[20px] font-semibold italic leading-tight text-brand-primary sm:text-[25px]">Good Food</p>
-                        <p className="ml-5 font-serif text-[20px] font-semibold italic leading-tight text-white sm:text-[25px]">Good Mood</p>
-                        <Crown size={25} className="absolute -right-8 bottom-0 fill-brand-primary text-brand-primary"/>
-                    </div>
-                </div> */}
             </div>
 
              {/* MOBILE BOTTOM ACCENT */}
