@@ -19,10 +19,10 @@ const createSchema = z.object({
             latitude: z.number().finite().min(-90).max(90),
             longitude: z.number().finite().min(-180).max(180),
             accuracy: z.number().finite().nonnegative().max(100000).nullable().optional(),
-        }).nullable().optional(),
-        latitude: z.number().finite().min(-90).max(90).nullable().optional(),
-        longitude: z.number().finite().min(-180).max(180).nullable().optional(),
-        locationAccuracy: z.number().finite().nonnegative().max(100000).nullable().optional(),
+        }),
+        // latitude: z.number().finite().min(-90).max(90).nullable().optional(),
+        // longitude: z.number().finite().min(-180).max(180).nullable().optional(),
+        // locationAccuracy: z.number().finite().nonnegative().max(100000).nullable().optional(),
     }),
     items: z.array(z.object({ id: z.string().uuid(), quantity: z.number().int().min(1).max(50) })).min(1),
     paymentMethod: z.literal("COD").default("COD"),
@@ -42,15 +42,13 @@ async function buildOrderPayload(input) {
     }
 
     const customer = parsed.data.customer;
-    const location = customer.location ?? (
-        customer.latitude !== undefined && customer.longitude !== undefined
-            ? {
-                latitude: customer.latitude,
-                longitude: customer.longitude,
-                accuracy: customer.locationAccuracy ?? undefined,
-            }
-            : null
-    );
+    const location = customer.location;
+
+    if (!location || !Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)) {
+        const error = new Error("Delivery location is required.");
+        error.status = 400;
+        throw error;
+    }
 
     const phone = normalizePhone(customer.phone);
     if (!/^[6-9]\d{9}$/.test(phone)) {
@@ -114,7 +112,8 @@ router.post("/", async (req, res, next) => {
 
         for (let attempt = 0; attempt < 5; attempt += 1) {
             const { data, error } = await supabase.from("orders").insert({
-                order_id: orderId, customer_name: built.parsed.customer.fullName.trim(),
+                order_id: orderId,
+                customer_name: built.parsed.customer.fullName.trim(),
                 phone: built.phone,
                 locality: built.parsed.customer.locality.trim(),
                 address: built.parsed.customer.address?.trim() || null,
