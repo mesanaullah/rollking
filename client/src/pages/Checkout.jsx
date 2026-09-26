@@ -177,6 +177,22 @@ const Checkout = () => {
         );
     };
 
+    const hasValidLocation = (value) => {
+        const latitude = value?.latitude;
+        const longitude = value?.longitude;
+
+        const hasLatitude = latitude !== null && latitude !== undefined && String(latitude).trim() !== "";
+        const hasLongitude = longitude !== null && longitude !== undefined && String(longitude).trim() !== "";
+
+        if (!hasLatitude || !hasLongitude) return false;
+
+        const parsedLatitude = Number(latitude);
+        const parsedLongitude = Number(longitude);
+
+        return Number.isFinite(parsedLatitude) && parsedLatitude >= -90 && parsedLatitude <= 90 && Number.isFinite(parsedLongitude) && parsedLongitude >= -180 && parsedLongitude <= 180;
+    };
+
+
     const validate = () => {
         const e = {};
 
@@ -196,7 +212,7 @@ const Checkout = () => {
             e.address = "Delivery address is required.";
         }
 
-        if (!Number.isFinite(Number(location.latitude)) || !Number.isFinite(Number(location.longitude))) {
+        if (!hasValidLocation(location)) {
             e.location = "Please pin your delivery location.";
         }
 
@@ -211,7 +227,10 @@ const Checkout = () => {
         if (!items.length) return navigate("/cart");
         if (!validate()) return;
 
-        if (!Number.isFinite(Number(location.latitude)) || !Number.isFinite(Number(location.longitude))) {
+        const hasLatitude = location?.latitude !== null && location?.latitude !== undefined && String(location.latitude).trim() !== "";
+        const hasLongitude = location?.longitude !== null && location?.longitude !== undefined && String(location.longitude).trim() !== "";
+
+        if (!hasLatitude || !hasLongitude || !Number.isFinite(Number(location.latitude)) || !Number.isFinite(Number(location.longitude))) {
             setErrors((current) => ({
                 ...current,
                 location: "Please pin your delivery location before placing the order.",

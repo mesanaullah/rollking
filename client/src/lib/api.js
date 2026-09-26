@@ -20,7 +20,39 @@ export const api = {
     },
 
     orders: {
-        create: (payload) => request("/orders", { method: "POST", body: JSON.stringify(payload) }),
+        // create: (payload) => request("/orders", { method: "POST", body: JSON.stringify(payload) }),
+        create: (payload) => {
+            const location = payload?.customer?.location;
+
+            const latitude = location?.latitude;
+            const longitude = location?.longitude;
+
+            const hasLatitude = latitude !== null && latitude !== undefined && String(latitude).trim() !== "";
+            const hasLongitude = longitude !== null && longitude !== undefined && String(longitude).trim() !== "";
+
+            const parsedLatitude = Number(latitude);
+            const parsedLongitude = Number(longitude);
+
+            if (!hasLatitude || !hasLongitude || !Number.isFinite(parsedLatitude) || parsedLatitude < -90 || parsedLatitude > 90 || !Number.isFinite(parsedLongitude) || parsedLongitude < -180 || parsedLongitude > 180) {
+                throw new Error("Please pin your delivery location before placing the order.");
+            }
+
+            return request("/orders", {
+                method: "POST",
+                body: JSON.stringify({
+                    ...payload,
+                    customer: {
+                        ...payload.customer,
+                        location: {
+                            latitude: parsedLatitude,
+                            longitude: parsedLongitude,
+                            accuracy: location.accuracy != null && Number.isFinite(Number(location.accuracy)) ? Number(location.accuracy) : null,
+                        },
+                    },
+                }),
+            });
+        },
+
         track: (orderId, phone) => {
             const params = new URLSearchParams();
 
